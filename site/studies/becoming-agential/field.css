@@ -33,12 +33,8 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--ink);outline-offset
 
 .log{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;z-index:4;background:#eeeee8e6}
 .panel-head{display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);font:10px var(--mono);letter-spacing:.1em;color:var(--muted)}
-.feed{flex:1;min-height:0;overflow:hidden;padding:6px 12px;border-bottom:1px solid var(--line);mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
+.feed{flex:1;min-height:0;overflow:hidden;padding:6px 12px}
 .feed pre{margin:0;font:11px/1.6 var(--mono);color:var(--ink)}
-.tracks{width:100%;border-collapse:collapse;font:10px/1.5 var(--mono);color:var(--ink)}
-.tracks td{padding:2px 12px;border-bottom:1px dotted var(--line)}
-.tracks td:last-child{text-align:right;color:var(--muted)}
-.note{margin:0;padding:10px 12px;font:10px/1.5 var(--mono);color:var(--muted)}
 
 .plate-base{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.3fr 1fr;border-top:1px solid var(--line);z-index:4;background:var(--paper)}
 .plate-base>div{padding:12px 14px;display:flex;flex-direction:column;gap:3px;font:11px var(--mono)}

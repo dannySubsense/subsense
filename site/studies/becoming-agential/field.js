@@ -145,8 +145,7 @@
   }
 
   const vocabulary = ['REORIENTING AGENCY', 'RESPONSE / ANTICIPATION', 'MULTISPECIES ECOLOGIES', 'PLANT / HUMAN / PROSTHETIC ACTOR', 'MOVEMENT / SOUND', 'CONDITIONS OF ENCOUNTER'];
-  const trackRows = document.querySelector('#track-rows');
-  const yawText = document.querySelector('#readout-yaw'), trkText = document.querySelector('#readout-tracks'), lockText = document.querySelector('#lock-state');
+  const yawText = document.querySelector('#readout-yaw'), trkText = document.querySelector('#readout-tracks');
   let tableTick = -1;
 
   function frame(t) {
@@ -267,8 +266,6 @@
       const deg = ((v.yaw * 180 / Math.PI) % 360 + 360) % 360;
       yawText.textContent = `YAW ${deg.toFixed(1).padStart(5, '0')}°`;
       trkText.textContent = `TRK ${tracks.length + micro}`;
-      lockText.textContent = locked ? 'LOCK' : ['TRACK', 'DENSE', 'HOLD'][phase];
-      trackRows.innerHTML = tracks.map(t => `<tr><td>T-${String(t.a.id).padStart(2, '0')}</td><td>${((t.x - ox) / w).toFixed(3)} ${((t.y - oy) / h).toFixed(3)} ${t.z.toFixed(2)}</td></tr>`).join('');
     }
     plate.dataset.frame = String(Math.round(clock));
   }
