@@ -9,20 +9,6 @@ document.querySelectorAll('[data-notation]').forEach(host=>{
  b.addEventListener('click',()=>{document.querySelector('#notation-detail').innerHTML=`<p class="eyebrow">Traditional guqin notation / ${n.page}</p>${glyph(n)}<h2 id="notation-title">${n.name} — ${n.action}</h2><p class="notation-description">${n.description}</p>${sourceCurve(n)}<p class="source-marker">Described from the supplied photograph of <i>Standards of the Guqin</i>, Juni Lefeuille Yeung, p. ${n.page}. Description is a paraphrase. Source: ${n.source}. Page drift is editorial movement.</p>`;document.querySelector('#notation-dialog').showModal();});
  host.append(b);if(host.classList.contains('notation-study')){const text=document.createElement('p');text.className='notation-description';text.textContent=n.description;host.append(text);}
 });
-const signalRows=[
- '1,0,-44,-49.5,-45.76,-90,85,50,0.5',
- '1,0,-44,-46,-32,-90,100,70,0.5',
- '1,0,-40,-46,-25,-90,70,50,0.5',
- '1,0,-47,-57,-16,-90,72,50,0.5',
- '1,0,-49,-48,-20,-90,90,70,0.5',
- '1,0,-38,-40,-47.28,-90,80,50,0.5',
- '1,0,-44,-49.5,-45.76,-90,85,50,0.5',
- '1,0,-44,-46,-32,-90,100,70,0.5',
- '1,0,-25,-59.3,-57.5,-90,105,50,0.5',
- '1,0,-32.6,-58.22,-63,-90,108,50,0.5',
- '1,0,-40.36,-40.57,-64.07,-90,110,70,0.5',
- '1,0,-38,-40,-47.28,-90,80,50,0.5'
-];
 
 document.querySelectorAll('[data-signal]').forEach(host=>{
  host.innerHTML='<button class="signal-read">Read signal ↗</button><div class="signal-scroll" tabindex="0" role="region" aria-label="Recorded output, advancing in bursts; focus to hold"><pre class="signal-feed"></pre></div><span class="signal-label">RECORDED RHYTHM / 00:20</span>';

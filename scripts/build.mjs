@@ -10,7 +10,7 @@ const files = new Set([
   'content/archive.js', 'interactions/apparatus.js', 'interactions/registration.js',
   ...archive.site.indexMedia.map(item => item.publicPath),
   // Unlisted test page for the Becoming Agential composition (noindex).
-  ...['index.html', 'studies.css', 'notation.js', 'studies.js', 'signal-clock.js', 'terrain.js',
+  ...['index.html', 'studies.css', 'signal-data.js', 'field.html', 'field.css', 'field.js', 'notation.js', 'studies.js', 'signal-clock.js', 'terrain.js',
     'landscape.js', 'field-register.js', 'mist.js', 'assets/shanshui-open-ink-v3.png',
     'assets/shanshui-mountain-field-v4.png'].map(file => `studies/becoming-agential/${file}`),
   ...['arm', 'guqin', 'laptop', 'plant', 'router', 'sensor'].map(name => `assets/apparatus-${name}.png`),
