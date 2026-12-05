@@ -9,6 +9,13 @@ const files = new Set([
   'index.html', 'app.js', 'styles.css', 'home.css', 'entries.css',
   'content/archive.js', 'interactions/apparatus.js', 'interactions/registration.js',
   ...archive.site.indexMedia.map(item => item.publicPath),
+  // Unlisted test page for the Becoming Agential composition (noindex).
+  ...['index.html', 'studies.css', 'notation.js', 'studies.js', 'signal-clock.js', 'terrain.js',
+    'landscape.js', 'field-register.js', 'mist.js', 'assets/shanshui-open-ink-v3.png',
+    'assets/shanshui-mountain-field-v4.png'].map(file => `studies/becoming-agential/${file}`),
+  ...['arm', 'guqin', 'laptop', 'plant', 'router', 'sensor'].map(name => `assets/apparatus-${name}.png`),
+  ...['start', 'down', 'finish'].map(name => `assets/gesture-${name}.jpg`),
+  'assets/guqin-performance.mp4', 'assets/guqin-poster.jpg',
 ]);
 const usedAssets = new Set();
 function selectAsset(id) {

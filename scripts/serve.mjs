@@ -9,7 +9,7 @@ createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     if (!pathname.startsWith('/subsense/')) throw new Error('Wrong base path');
-    const path = resolve(root, pathname.slice('/subsense/'.length) || 'index.html');
+    const path = resolve(root, pathname.slice('/subsense/'.length).replace(/(^|\/)$/, '$1index.html'));
     if (!path.startsWith(root + sep)) throw new Error('Outside public root');
     const info = await stat(path);
     if (!info.isFile()) throw new Error('Not a file');
