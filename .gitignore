@@ -10,3 +10,7 @@ node_modules/
 dist/
 test-results/
 playwright-report/
+
+# Local working material with third-party references; never versioned in this public repository.
+design-studies/
+design-references/

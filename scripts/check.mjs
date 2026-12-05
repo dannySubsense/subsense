@@ -25,9 +25,12 @@ async function checkFiles(directory) {
 }
 await checkFiles('site');
 await checkFiles('scripts');
-const html = await readFile('site/index.html', 'utf8');
-for (const [, path] of html.matchAll(/(?:src|href)="([^"#]+)"/g)) {
-  assert(!path.startsWith('/'), `Root-relative URL breaks project hosting: ${path}`);
-  if (!path.includes(':')) await stat(`site/${path}`);
+for (const page of ['index.html', 'studies/becoming-agential/index.html']) {
+  const base = page.slice(0, page.lastIndexOf('/') + 1);
+  const html = await readFile(`site/${page}`, 'utf8');
+  for (const [, path] of html.matchAll(/(?:src|href)="([^"#]+)"/g)) {
+    assert(!path.startsWith('/'), `Root-relative URL breaks project hosting: ${path}`);
+    if (!path.includes(':')) await stat(`site/${base}${path}`);
+  }
 }
 console.log(`Checked JavaScript, ${ids.size} entries, public media, HTML references, and source exclusion.`);

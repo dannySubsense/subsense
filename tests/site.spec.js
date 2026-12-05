@@ -75,3 +75,28 @@ test('reduced motion and keyboard entrance', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.locator('main h1')).toHaveText('Becoming Agential');
 });
+
+test('Becoming Agential test page loads its three compositions without third-party media', async ({ page, request }, testInfo) => {
+  const errors = [];
+  const requested = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', item => requested.push(item.url()));
+  page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
+  await page.goto('./studies/becoming-agential/');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
+  await expect(page.getByRole('heading', { name: 'Becoming Agential', level: 1 })).toBeVisible();
+  for (const study of ['cabinet', 'plate', 'field']) {
+    await page.locator(`[data-study="${study}"]`).click();
+    await expect(page.locator(`#${study}`)).toBeVisible();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: testInfo.outputPath(`study-${study}.png`), fullPage: true });
+  }
+  await page.locator('[data-study="cabinet"]').click();
+  await page.locator('.cabinet-margin .notation-element').click();
+  await expect(page.locator('#notation-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(errors).toEqual([]);
+  expect(requested.filter(url => /guqin-elements|precedents|itay|10ft6|collection\.html/.test(url))).toEqual([]);
+  for (const path of ['studies/becoming-agential/collection.html', 'studies/becoming-agential/provenance.json', 'studies/becoming-agential/assets/guqin-elements/yin.png'])
+    expect((await request.get(path)).status()).toBe(404);
+});
