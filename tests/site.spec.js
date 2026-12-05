@@ -100,3 +100,29 @@ test('Becoming Agential test page loads its three compositions without third-par
   for (const path of ['studies/becoming-agential/collection.html', 'studies/becoming-agential/provenance.json', 'studies/becoming-agential/assets/guqin-elements/yin.png'])
     expect((await request.get(path)).status()).toBe(404);
 });
+
+test('Becoming Agential field turns the landscape as a tracked point cloud', async ({ page }, testInfo) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
+  await page.goto('./studies/becoming-agential/field.html');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
+  await expect(page.getByRole('heading', { name: 'Becoming Agential', level: 1 })).toBeVisible();
+  await expect(page.locator('.apparatus li')).toHaveCount(6);
+  await expect.poll(() => page.locator('.signal-feed').textContent()).toContain('1,0,');
+  const plate = page.locator('.plate');
+  if (await page.locator('.stage.live').count()) {
+    await expect(page.locator('#readout-points')).toContainText(/PTS \d/);
+    const first = Number(await plate.getAttribute('data-frame'));
+    await expect.poll(async () => Number(await plate.getAttribute('data-frame'))).toBeGreaterThan(first);
+    await page.getByRole('button', { name: 'Pause motion' }).click();
+    const held = await plate.getAttribute('data-frame');
+    await page.waitForTimeout(400);
+    expect(await plate.getAttribute('data-frame')).toBe(held);
+  } else {
+    await expect(page.locator('.stage-fallback')).toBeVisible();
+  }
+  await page.screenshot({ path: testInfo.outputPath('field.png'), fullPage: true });
+  await expect(page.locator('body')).toHaveJSProperty('scrollWidth', testInfo.project.use.viewport.width);
+  expect(errors).toEqual([]);
+});

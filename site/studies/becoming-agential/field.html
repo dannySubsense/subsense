@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Becoming Agential — field</title>
+<link rel="stylesheet" href="field.css">
+</head>
+<body>
+<header class="bar">
+  <a class="wordmark" href="./">subsense<span aria-hidden="true">✳</span></a>
+  <div class="title"><h1>Becoming Agential</h1><p>multispecies ecologies / Danny Clarke / 2022</p></div>
+  <button id="motion" aria-pressed="false">Pause motion</button>
+</header>
+
+<main class="plate scene" aria-label="Field: the landscape as a turning point cloud, tracked">
+  <div class="plate-head"><span>03 / FIELD</span><span>LANDSCAPE / SIGNAL / TRACKING</span><span id="readout-yaw">YAW +0.0°</span></div>
+
+  <ol class="apparatus" aria-label="Apparatus">
+    <li data-node="plant"><span class="disc"><img src="../../assets/apparatus-plant.png" alt="Plant with electrode leads"></span><span class="label">01 / bioagent</span></li>
+    <li data-node="sensor"><span class="disc"><img src="../../assets/apparatus-sensor.png" alt="Biodata sonification device"></span><span class="label">02 / conductivity</span></li>
+    <li data-node="laptop"><span class="disc"><img src="../../assets/apparatus-laptop.png" alt="Laptop running TouchDesigner"></span><span class="label">03 / translation</span></li>
+    <li data-node="router"><span class="disc"><img src="../../assets/apparatus-router.png" alt="Wireless router"></span><span class="label">04 / transmission</span></li>
+    <li data-node="arm"><span class="disc"><img src="../../assets/apparatus-arm.png" alt="Robotic arm"></span><span class="label">05 / prosthetic actor</span></li>
+    <li data-node="guqin"><span class="disc"><img src="../../assets/apparatus-guqin.png" alt="Guqin"></span><span class="label">06 / shared instrument</span></li>
+  </ol>
+
+  <figure class="stage" id="stage">
+    <img class="stage-fallback" src="assets/shanshui-open-ink-v3.png" alt="Ink landscape with a tall mountain, a pine and a guqin player, rendered as a slowly turning point cloud with tracking marks">
+    <figcaption class="stage-foot"><span id="readout-points">PTS —</span><span>conditions of encounter</span><span id="readout-tracks">TRK 0</span></figcaption>
+  </figure>
+
+  <aside class="log">
+    <div class="panel-head"><span>POSITION MESSAGES / LOG</span><span>00:20</span></div>
+    <div class="feed" data-signal><pre class="signal-feed"></pre></div>
+    <div class="panel-head"><span>TRACKED / ACTIVE</span><span id="lock-state">SEARCH</span></div>
+    <table class="tracks" aria-label="Tracked landscape points"><tbody id="track-rows"></tbody></table>
+    <p class="note">Re-typeset from the TouchDesigner recording. Advances at update times measured from the source; no live connection.</p>
+  </aside>
+
+  <div class="plate-base">
+    <div><span class="k">NOTATION / MOVEMENT</span><span>Shang — upward glide</span><span>Yin — small vibrato</span><span>Xia — downward glide</span><span>Nao — medium vibrato</span></div>
+    <div class="gesture"><img src="../../assets/gesture-start.jpg" alt="Robotic arm at the start of a pluck"><img src="../../assets/gesture-down.jpg" alt="Robotic arm lowered onto the strings"><img src="../../assets/gesture-finish.jpg" alt="Robotic arm at the end of a pluck"><span class="k">START / DOWN / FINISH</span></div>
+    <div><span class="k">RELATIONS</span><span>plant → conductivity → MIDI</span><span>translation → movement → sound</span><span>response / anticipation</span></div>
+  </div>
+  <canvas class="overlay" aria-hidden="true"></canvas>
+</main>
+
+<script src="signal-data.js"></script>
+<script src="signal-clock.js"></script>
+<script src="field.js"></script>
+</body>
+</html>
