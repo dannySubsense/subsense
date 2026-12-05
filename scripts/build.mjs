@@ -12,7 +12,7 @@ const files = new Set([
   // Unlisted test page for the Becoming Agential composition (noindex).
   ...['index.html', 'studies.css', 'signal-data.js', 'field.html', 'field.css', 'field.js', 'notation.js', 'studies.js', 'signal-clock.js', 'terrain.js',
     'landscape.js', 'field-register.js', 'mist.js', 'assets/shanshui-open-ink-v3.png',
-    'assets/shanshui-mountain-field-v4.png'].map(file => `studies/becoming-agential/${file}`),
+    'assets/shanshui-mountain-field-v4.png', 'assets/qu-ding-summer-mountains.jpg'].map(file => `studies/becoming-agential/${file}`),
   ...['arm', 'guqin', 'laptop', 'plant', 'router', 'sensor'].map(name => `assets/apparatus-${name}.png`),
   ...['start', 'down', 'finish'].map(name => `assets/gesture-${name}.jpg`),
   'assets/guqin-performance.mp4', 'assets/guqin-poster.jpg',

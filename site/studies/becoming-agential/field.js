@@ -1,6 +1,6 @@
-// Field: the painting as a turning point cloud with computer-vision tracking marks.
-// Depth is a compositional construction from the painting (foreground low, peaks far,
-// mass inflated from its silhouette); it is not measured terrain or plant data.
+// Field: a wide landscape scroll as a point cloud. The camera pans left to right with a
+// slight turn in and out. Depth is a compositional construction from the painting's ink
+// (lower ground forward, pale distance back); it is not measured terrain or plant data.
 (() => {
   const stage = document.querySelector('#stage');
   const plate = document.querySelector('.plate');
@@ -25,9 +25,11 @@
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
   if (!gl) return; // The painting itself remains as the fallback.
 
-  // ---- Build the volume from the painting ----
-  const COLS = 190;
-  let aspect = 1, cloud = null, anchorSets = [], samples = [];
+  // Regions of the source that are not landscape, e.g. an inscription panel: "u0,v0,u1,v1;…" normalised.
+  const MASKS = (img.dataset.masks || '').split(';').filter(Boolean).map(r => r.split(',').map(Number));
+  const COLS = 460;
+  let aspect = 1, cloud = null, candidates = [];
+
   function build() {
     const rows = Math.round(COLS * img.naturalHeight / img.naturalWidth);
     aspect = img.naturalWidth / img.naturalHeight;
@@ -35,78 +37,66 @@
     const x2 = c.getContext('2d', { willReadFrequently: true });
     x2.drawImage(img, 0, 0, COLS, rows);
     const px = x2.getImageData(0, 0, COLS, rows).data;
-    const N = COLS * rows, alpha = new Float32Array(N), lum = new Float32Array(N);
-    for (let i = 0; i < N; i++) { alpha[i] = px[i * 4 + 3] / 255; lum[i] = (px[i * 4] * .2126 + px[i * 4 + 1] * .7152 + px[i * 4 + 2] * .0722) / 255; }
-    // Chamfer distance from the silhouette edge gives each region its thickness.
-    const dist = new Float32Array(N), BIG = 1e6;
-    for (let i = 0; i < N; i++) dist[i] = alpha[i] > .3 ? BIG : 0;
-    for (let y = 0; y < rows; y++) for (let x = 0; x < COLS; x++) { const i = y * COLS + x; if (!dist[i]) continue; let d = dist[i]; if (x) d = Math.min(d, dist[i - 1] + 1); if (y) d = Math.min(d, dist[i - COLS] + 1); if (x && y) d = Math.min(d, dist[i - COLS - 1] + 1.414); if (y && x < COLS - 1) d = Math.min(d, dist[i - COLS + 1] + 1.414); dist[i] = d; }
-    for (let y = rows - 1; y >= 0; y--) for (let x = COLS - 1; x >= 0; x--) { const i = y * COLS + x; if (!dist[i]) continue; let d = dist[i]; if (x < COLS - 1) d = Math.min(d, dist[i + 1] + 1); if (y < rows - 1) d = Math.min(d, dist[i + COLS] + 1); if (x < COLS - 1 && y < rows - 1) d = Math.min(d, dist[i + COLS + 1] + 1.414); if (x && y < rows - 1) d = Math.min(d, dist[i + COLS - 1] + 1.414); dist[i] = d; }
-    let dmax = 1; for (let i = 0; i < N; i++) if (dist[i] < BIG && dist[i] > dmax) dmax = dist[i];
-
-    const pos = [], shade = [], lines = [], front = new Int32Array(N).fill(-1);
-    const world = (x, y) => [(x / (COLS - 1) - .5) * 2 * aspect, (.5 - y / (rows - 1)) * 2];
+    const N = COLS * rows, lum = new Float32Array(N), skip = new Uint8Array(N);
     for (let y = 0; y < rows; y++) for (let x = 0; x < COLS; x++) {
-      const i = y * COLS + x; if (alpha[i] <= .3) continue;
-      const l = lum[i], v = y / (rows - 1);
-      const edge = Math.min(1, Math.abs(l - lum[Math.min(N - 1, i + 1)]) * 3 + Math.abs(l - lum[Math.min(N - 1, i + COLS)]) * 3);
-      // Shanshui distance: the lower ground sits forward, the high peaks recede.
-      const base = (v - .45) * .38 + (.5 - l) * .12;
-      // Thick enough to hold a full turn: the sides and back read as mass, not a sheet.
-      const thick = Math.pow(dist[i] / dmax, .5) * .78 * (0.65 + (1 - l) * .5);
-      const [wx, wy] = world(x, y);
-      front[i] = pos.length / 3;
-      pos.push(wx, wy, base + thick); shade.push(l, edge, alpha[i], 1);
-      pos.push(wx, wy, base - thick); shade.push(l, edge, alpha[i], 0);
-      // Interior strata and silhouette walls keep the side view readable.
-      if (thick > .1 && (x * 7 + y * 3) % 5 === 0) { const k = ((x * 13 + y * 7) % 9) / 8 * 2 - 1; pos.push(wx, wy, base + thick * k); shade.push(l, edge, alpha[i], .5); }
-      if (dist[i] <= 2.5) for (let k = -2; k <= 2; k++) { pos.push(wx, wy, base + thick * k / 2.5); shade.push(l, edge, alpha[i], .5); }
+      const i = y * COLS + x, r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2];
+      lum[i] = (r * .2126 + g * .7152 + b * .0722) / 255;
+      const u = x / (COLS - 1), v = y / (rows - 1);
+      // Red seals and masked regions are not part of the landscape.
+      if (r > g * 1.25 && r > b * 1.45) skip[i] = 1;
+      if (MASKS.some(([u0, v0, u1, v1]) => u >= u0 && u <= u1 && v >= v0 && v <= v1)) skip[i] = 1;
     }
-    // Scan strips along every third row of the front surface.
-    for (let y = 0; y < rows; y += 3) for (let x = 1; x < COLS; x++) { const a = front[y * COLS + x - 1], b = front[y * COLS + x]; if (a >= 0 && b >= 0) lines.push(a, b); }
-    // Centre the volume so it turns about its own mass.
-    let cx = 0, cz = 0; const n = pos.length / 3; for (let k = 0; k < n; k++) { cx += pos[k * 3]; cz += pos[k * 3 + 2]; } cx /= n; cz /= n;
-    for (let k = 0; k < n; k++) { pos[k * 3] -= cx; pos[k * 3 + 2] -= cz; }
-    const at = f => [pos[f * 3], pos[f * 3 + 1], pos[f * 3 + 2]];
+    // Local silk tone: a wide box blur. Ink is measured as darkness below it.
+    const R = 14, bg = new Float32Array(N), tmp = new Float32Array(N);
+    for (let y = 0; y < rows; y++) { let s = 0, n = 0; for (let x = -R; x < COLS; x++) { if (x + R < COLS) { s += lum[y * COLS + x + R]; n++; } if (x - R - 1 >= 0) { s -= lum[y * COLS + x - R - 1]; n--; } if (x >= 0) tmp[y * COLS + x] = s / n; } }
+    for (let x = 0; x < COLS; x++) { let s = 0, n = 0; for (let y = -R; y < rows; y++) { if (y + R < rows) { s += tmp[(y + R) * COLS + x]; n++; } if (y - R - 1 >= 0) { s -= tmp[(y - R - 1) * COLS + x]; n--; } if (y >= 0) bg[y * COLS + x] = s / n; } }
+    // Stretch between the painting's own darkest and lightest tones (2nd and 98th percentiles).
+    const sorted = Float32Array.from(lum).sort(), dark = sorted[Math.floor(N * .02)], light = sorted[Math.floor(N * .98)];
 
-    // Tracking anchors: strong ink edges, spread across the image. Three sets alternate as it turns.
-    const candidates = [];
-    for (let y = 4; y < rows - 4; y += 2) for (let x = 4; x < COLS - 4; x += 2) { const i = y * COLS + x, f = front[i]; if (f < 0) continue; const s = shade[f * 4 + 1] * (1 - lum[i]); if (s > .2) candidates.push({ f, s }); }
-    candidates.sort((a, b) => b.s - a.s);
-    anchorSets = [0, 1, 2].map(set => {
-      const chosen = [];
-      for (let k = set; k < candidates.length; k += 3) {
-        const p = at(candidates[k].f);
-        if (chosen.every(a => Math.hypot(a.p[0] - p[0], a.p[1] - p[1]) > .34)) chosen.push({ p, score: candidates[k].s, id: set * 7 + chosen.length + 1 });
-        if (chosen.length === 7) break;
-      }
-      return chosen;
-    });
-    // A wider sample of surface points carries the fine tracking web.
-    samples = [];
-    for (let k = 0; k < candidates.length; k += Math.max(1, Math.floor(candidates.length / 700))) samples.push({ p: at(candidates[k].f), u: candidates[k].f });
-    cloud = { pos: new Float32Array(pos), shade: new Float32Array(shade), lines: new Uint32Array(lines), count: n };
-    document.querySelector('#readout-points').textContent = `PTS ${n.toLocaleString('en-US')}`;
+    const pos = [], shade = [], lines = [], idx = new Int32Array(N).fill(-1);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < COLS; x++) {
+      const i = y * COLS + x; if (skip[i]) continue;
+      // Ink against the overall silk, sharpened by local contrast.
+      const tone = Math.min(1, Math.max(0, (light - lum[i]) / (light - dark)));
+      const ink = Math.min(1, Math.pow(tone, 2) * 1.05 + Math.max(0, bg[i] - lum[i]) * 2.5);
+      if (ink < .16) continue;
+      const u = x / (COLS - 1), v = y / (rows - 1);
+      const edge = Math.min(1, (Math.abs(lum[i] - lum[Math.min(N - 1, i + 1)]) + Math.abs(lum[i] - lum[Math.min(N - 1, i + COLS)])) * 6);
+      // Lower ground sits forward, pale distance recedes; dense ink stands proud.
+      const z = (v - .55) * .7 + ink * .32 - (1 - ink) * .25;
+      idx[i] = pos.length / 3;
+      pos.push((u - .5) * 2 * aspect, (.5 - v) * 2, z); shade.push(ink, edge, u, v);
+    }
+    // Scan strips along every fourth row.
+    for (let y = 0; y < rows; y += 4) for (let x = 1; x < COLS; x++) { const a = idx[y * COLS + x - 1], b = idx[y * COLS + x]; if (a >= 0 && b >= 0) lines.push(a, b); }
+    // Tracking candidates: strong, edged ink, kept spread out.
+    const cand = [];
+    for (let k = 0; k < pos.length / 3; k++) { const s = shade[k * 4] * shade[k * 4 + 1]; if (s > .18) cand.push({ k, s }); }
+    cand.sort((a, b) => b.s - a.s);
+    candidates = [];
+    for (const c2 of cand) { const p = [pos[c2.k * 3], pos[c2.k * 3 + 1], pos[c2.k * 3 + 2]]; if (candidates.every(q => Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) > .16)) candidates.push({ p, s: c2.s, id: candidates.length + 1 }); if (candidates.length > 160) break; }
+    cloud = { pos: new Float32Array(pos), shade: new Float32Array(shade), lines: new Uint32Array(lines), count: pos.length / 3 };
+    document.querySelector('#readout-points').textContent = `PTS ${cloud.count.toLocaleString('en-US')}`;
     upload();
   }
 
   // ---- WebGL ----
   const uintIndex = gl.getExtension('OES_element_index_uint');
-  const vs = `attribute vec3 aPos;attribute vec4 aShade;uniform float uYaw,uPitch,uScale,uAspect,uDpr,uPulse,uLift;varying vec4 vShade;varying float vDepth;
-  void main(){float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);vec3 p=aPos;p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);p=vec3(p.x,p.y*cp-p.z*sp,p.y*sp+p.z*cp);
-  p.x+=sin(aPos.y*31.+uPulse*9.)*uPulse*.012*aShade.y;float f=3.4/(3.4-p.z);gl_Position=vec4(p.x*f*uScale/uAspect,p.y*f*uScale+uLift,-p.z*.2,1.);
-  gl_PointSize=uDpr*(1.15+(1.-aShade.x)*2.3+aShade.y*.9)*f;vShade=aShade;vDepth=p.z;}`;
-  const fs = `precision mediump float;varying vec4 vShade;varying float vDepth;uniform float uLines,uLineAlpha;
-  void main(){float ink=1.-vShade.x;float near=clamp(.75+vDepth*.45,.45,1.);
-  if(uLines>.5){gl_FragColor=vec4(.13,.2,.16,uLineAlpha*near*vShade.z);return;}
+  const vs = `attribute vec3 aPos;attribute vec4 aShade;uniform float uPan,uYaw,uPitch,uScale,uAspect,uDpr,uPulse,uLift;varying vec4 vShade;varying float vDepth;
+  void main(){vec3 p=aPos;p.x-=uPan;float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);p=vec3(p.x,p.y*cp-p.z*sp,p.y*sp+p.z*cp);
+  p.x+=sin(aPos.y*37.+uPulse*9.)*uPulse*.008*aShade.y;float f=3.2/(3.2-p.z);gl_Position=vec4(p.x*f*uScale/uAspect,p.y*f*uScale+uLift,-p.z*.2,1.);
+  gl_PointSize=uDpr*(.85+aShade.x*1.7)*f;vShade=aShade;vDepth=p.z;}`;
+  const fs = `precision mediump float;varying vec4 vShade;varying float vDepth;uniform float uLines;
+  void main(){float ink=vShade.x;float near=clamp(.8+vDepth*.4,.45,1.);
+  if(uLines>.5){gl_FragColor=vec4(.13,.2,.16,.18*near*ink);return;}
   if(distance(gl_PointCoord,vec2(.5))>.5)discard;
-  vec3 col=mix(vec3(.42,.45,.4),vec3(.07,.1,.08),smoothstep(.1,.6,ink));col=mix(col,vec3(.14,.3,.22),vShade.y*.3);
-  float a=vShade.z*(.32+ink*.9)*near*(vShade.w>.9?1.:vShade.w>.4?.42:.6);gl_FragColor=vec4(col,a);}`;
+  vec3 col=mix(vec3(.5,.53,.47),vec3(.06,.09,.07),smoothstep(.1,.7,ink));col=mix(col,vec3(.14,.3,.22),vShade.y*.25);
+  gl_FragColor=vec4(col,(.2+ink*.7)*near);}`;
   function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
   const prog = gl.createProgram();
   gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog);
   const U = name => gl.getUniformLocation(prog, name);
-  const u = { yaw: U('uYaw'), pitch: U('uPitch'), scale: U('uScale'), aspect: U('uAspect'), dpr: U('uDpr'), pulse: U('uPulse'), lines: U('uLines'), lineAlpha: U('uLineAlpha'), lift: U('uLift') };
+  const u = Object.fromEntries(['Pan', 'Yaw', 'Pitch', 'Scale', 'Aspect', 'Dpr', 'Pulse', 'Lines', 'Lift'].map(n => [n, U('u' + n)]));
   const posBuf = gl.createBuffer(), shadeBuf = gl.createBuffer(), lineBuf = gl.createBuffer();
   function upload() {
     gl.bindBuffer(gl.ARRAY_BUFFER, posBuf); gl.bufferData(gl.ARRAY_BUFFER, cloud.pos, gl.STATIC_DRAW);
@@ -118,154 +108,116 @@
   }
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
 
-  // ---- Motion state ----
-  // ?t=<ms> starts the turn at a given moment, for reviewing particular angles.
-  let clock = Math.max(0, Number(new URLSearchParams(location.search).get('t')) || 0), last = 0, pulse = 0, serial = 0, lockUntil = 0;
+  // ---- Motion ----
+  // ?t=<ms> starts at a given moment, for reviewing particular stretches of the scroll.
+  let clock = Math.max(0, Number(new URLSearchParams(location.search).get('t')) || 0), last = 0, pulse = 0;
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); pointer.x = (e.clientX - r.left) / r.width * 2 - 1; pointer.y = (e.clientY - r.top) / r.height * 2 - 1; });
   stage.addEventListener('pointerleave', () => { pointer.x = 0; pointer.y = 0; });
-  window.addEventListener('signal-burst', e => { pulse = 1; serial = e.detail.serial; lockUntil = clock + 650; feed.scrollTop = feed.scrollHeight; });
+  window.addEventListener('signal-burst', () => { pulse = 1; feed.scrollTop = feed.scrollHeight; });
   feed.scrollTop = feed.scrollHeight;
 
-  const TURN = 72000;   // one full revolution
-  const PHASE = TURN / 4; // tracking emphasis changes every quarter turn
-  // Camera: full turn, slow rise and fall, breathing zoom. Pointer nudges the view.
-  const view = () => ({
-    yaw: clock / TURN * Math.PI * 2 + pointer.sx * .3,
-    pitch: .12 + Math.sin(clock / 41000) * .15 + pointer.sy * .08,
-    zoom: 1 + Math.sin(clock / 23000) * .07,
-  });
-  const phaseOf = () => Math.floor(clock / PHASE) % 3; // 0 balanced, 1 dense, 2 quiet
-  function project(p, v, w, h, scale, lift) {
-    const cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch);
-    let x = p[0] * cy + p[2] * sy, z = -p[0] * sy + p[2] * cy, y = p[1];
+  const CROSSING = 80000; // one left-to-right pass, then back
+  function view(w, h) {
+    const scale = .78 * (1 + Math.sin(clock / 17000) * .05);
+    const half = (w / h) / scale * .92; // visible world half-width
+    const span = Math.max(0, aspect - half);
+    const s = (clock % (CROSSING * 2)) / CROSSING, travel = s < 1 ? s : 2 - s;
+    const eased = travel * travel * (3 - 2 * travel);
+    return {
+      pan: -span + eased * span * 2 + pointer.sx * .15,
+      yaw: Math.sin(clock / 9500) * .2 + pointer.sx * .08, // the slight turn in and out
+      pitch: .08 + Math.sin(clock / 13000) * .06 + pointer.sy * .05,
+      scale, lift: .02,
+    };
+  }
+  function project(p, v, w, h) {
+    const x0 = p[0] - v.pan, cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch);
+    let x = x0 * cy + p[2] * sy, z = -x0 * sy + p[2] * cy, y = p[1];
     const y2 = y * cp - z * sp; z = y * sp + z * cp; y = y2;
-    const f = 3.4 / (3.4 - z);
-    return { x: (x * f * scale / (w / h) * .5 + .5) * w, y: (.5 - (y * f * scale + lift) * .5) * h, z };
+    const f = 3.2 / (3.2 - z);
+    return { x: (x * f * v.scale / (w / h) * .5 + .5) * w, y: (.5 - (y * f * v.scale + v.lift) * .5) * h, z };
   }
 
-  const vocabulary = ['REORIENTING AGENCY', 'RESPONSE / ANTICIPATION', 'MULTISPECIES ECOLOGIES', 'PLANT / HUMAN / PROSTHETIC ACTOR', 'MOVEMENT / SOUND', 'CONDITIONS OF ENCOUNTER'];
   const yawText = document.querySelector('#readout-yaw'), trkText = document.querySelector('#readout-tracks');
-  let tableTick = -1;
+  let readTick = -1;
 
   function frame(t) {
     requestAnimationFrame(frame);
     const dt = last ? Math.min(t - last, 100) : 0; last = t;
     if (!paused && !document.hidden) { clock += dt; pulse = Math.max(0, pulse - dt / 900); }
-    pointer.sx += (pointer.x - pointer.sx) * .06; pointer.sy += (pointer.y - pointer.sy) * .06;
+    pointer.sx += (pointer.x - pointer.sx) * .05; pointer.sy += (pointer.y - pointer.sy) * .05;
     if (!cloud) return;
     const dpr = Math.min(devicePixelRatio || 1, 2), w = stage.clientWidth, h = stage.clientHeight;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    const v = view(), phase = phaseOf();
-    const scale = Math.min(.82, .74 * (w / h) / aspect) * v.zoom, lift = .06;
-    gl.uniform1f(u.yaw, v.yaw); gl.uniform1f(u.pitch, v.pitch); gl.uniform1f(u.scale, scale); gl.uniform1f(u.aspect, w / h); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.pulse, pulse); gl.uniform1f(u.lift, lift);
-    if (uintIndex) { gl.uniform1f(u.lines, 1); gl.uniform1f(u.lineAlpha, phase === 2 ? .4 : .2); gl.drawElements(gl.LINES, cloud.lines.length, gl.UNSIGNED_INT, 0); }
-    gl.uniform1f(u.lines, 0); gl.drawArrays(gl.POINTS, 0, cloud.count);
-    drawTracking(v, w, h, scale, lift, phase);
+    const v = view(w, h);
+    gl.uniform1f(u.Pan, v.pan); gl.uniform1f(u.Yaw, v.yaw); gl.uniform1f(u.Pitch, v.pitch); gl.uniform1f(u.Scale, v.scale); gl.uniform1f(u.Aspect, w / h); gl.uniform1f(u.Dpr, dpr); gl.uniform1f(u.Pulse, pulse); gl.uniform1f(u.Lift, v.lift);
+    if (uintIndex) { gl.uniform1f(u.Lines, 1); gl.drawElements(gl.LINES, cloud.lines.length, gl.UNSIGNED_INT, 0); }
+    gl.uniform1f(u.Lines, 0); gl.drawArrays(gl.POINTS, 0, cloud.count);
+    drawTracking(v, w, h);
   }
 
-  function drawTracking(v, w, h, scale, lift, phase) {
+  // Sparse, like the reference: a few cables, a handful of small squares, three bracketed trackers.
+  function drawTracking(v, w, h) {
     const pr = plate.getBoundingClientRect(), sr = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
     if (overlay.width !== Math.round(pr.width * dpr) || overlay.height !== Math.round(pr.height * dpr)) { overlay.width = Math.round(pr.width * dpr); overlay.height = Math.round(pr.height * dpr); }
     const c = octx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, pr.width, pr.height);
     const ox = sr.left - pr.left, oy = sr.top - pr.top, wide = w > 560;
-    const dense = phase === 1, quiet = phase === 2;
     c.save(); c.beginPath(); c.rect(ox, oy, w, h); c.clip();
-    c.lineWidth = .7; c.font = '9px "Courier New",monospace';
+    c.font = '9px "Courier New",monospace';
 
-    // Stage registration: centre cross and edge ticks.
-    c.strokeStyle = 'rgba(37,42,36,.28)'; c.beginPath();
-    c.moveTo(ox + w / 2 - 9, oy + h / 2); c.lineTo(ox + w / 2 + 9, oy + h / 2); c.moveTo(ox + w / 2, oy + h / 2 - 9); c.lineTo(ox + w / 2, oy + h / 2 + 9);
-    for (let i = 1; i < 24; i++) { const x = ox + w * i / 24, y = oy + h * i / 24, L = i % 6 ? 4 : 9; c.moveTo(x, oy); c.lineTo(x, oy + L); c.moveTo(ox, y); c.lineTo(ox + L, y); }
+    // Edge ticks only.
+    c.strokeStyle = 'rgba(37,42,36,.25)'; c.lineWidth = .7; c.beginPath();
+    for (let i = 1; i < 32; i++) { const x = ox + w * i / 32, L = i % 8 ? 4 : 9; c.moveTo(x, oy); c.lineTo(x, oy + L); c.moveTo(x, oy + h); c.lineTo(x, oy + h - L); }
     c.stroke();
 
-    // Project the fine sample set once per frame.
-    const pts = [];
-    for (const s of samples) { const p = project(s.p, v, w, h, scale, lift); if (p.x > 8 && p.x < w - 8 && p.y > 20 && p.y < h - 26) pts.push({ x: ox + p.x, y: oy + p.y, z: p.z }); }
-    const step = Math.floor(clock / 140), len = pts.length || 1;
+    const visible = [];
+    for (const q of candidates) { const p = project(q.p, v, w, h); if (p.x > 30 && p.x < w - 30 && p.y > 30 && p.y < h - 40) visible.push({ q, x: ox + p.x, y: oy + p.y, z: p.z, cx: Math.abs(p.x - w / 2) }); }
+    const epoch = Math.floor(clock / 2600);
 
-    // Connection web, rebuilt quickly between nearby samples.
-    if (!quiet) {
-      c.beginPath();
-      for (let i = 0; i < pts.length; i += wide ? 2 : 4) { const p = pts[i], q = pts[(i + 1 + (step + i) % 9) % len]; const d = Math.hypot(q.x - p.x, q.y - p.y); if (d > 10 && d < (dense ? 150 : 110)) { c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); } }
-      c.strokeStyle = `rgba(37,64,47,${dense ? .26 : .16})`; c.lineWidth = .5; c.stroke(); c.lineWidth = .7;
+    // Cables: a few thin bundles between ink features, held for several seconds.
+    const cables = wide ? 4 : 2;
+    for (let k = 0; k < cables && visible.length > 3; k++) {
+      const a = visible[(k * 7 + Math.floor(epoch / 2) * 3) % visible.length], b = visible[(k * 13 + 5 + Math.floor(epoch / 2) * 5) % visible.length];
+      if (a === b || Math.hypot(a.x - b.x, a.y - b.y) < 80) continue;
+      for (let j = 0; j < 3; j++) {
+        const sway = Math.sin(clock * .0008 + k + j) * 10, lift = 40 + j * 6;
+        c.strokeStyle = `rgba(37,64,47,${.42 - j * .1})`; c.lineWidth = .7; c.beginPath();
+        c.moveTo(a.x, a.y + j * 1.5); c.bezierCurveTo(a.x + (b.x - a.x) * .3, a.y - lift + sway, a.x + (b.x - a.x) * .7, b.y - lift - sway, b.x, b.y + j * 1.5); c.stroke();
+      }
     }
 
-    // Block cells: grid-snapped detections that flicker on and off, more on each signal burst.
-    const cell = wide ? 22 : 16, blocks = (dense ? 22 : quiet ? 5 : 12) + Math.round(pulse * 14), bstep = Math.floor(clock / 380);
-    for (let k = 0; k < blocks && pts.length; k++) {
-      const p = pts[(k * 97 + bstep * 31) % len], gx = Math.floor(p.x / cell) * cell, gy = Math.floor(p.y / cell) * cell, span = 1 + (k + bstep) % 3;
-      c.fillStyle = `rgba(37,42,36,${.05 + ((k + bstep) % 4) * .03})`; c.fillRect(gx, gy, cell * span, cell);
-      c.strokeStyle = 'rgba(37,42,36,.45)'; c.strokeRect(gx + .5, gy + .5, cell * span - 1, cell - 1);
-      if (k % 4 === 0) { c.beginPath(); for (let j = 3; j < cell * span; j += 4) { c.moveTo(gx + j, gy + 2); c.lineTo(gx + j - 3, gy + cell - 2); } c.strokeStyle = 'rgba(37,42,36,.25)'; c.stroke(); }
+    // A handful of small squares.
+    const squares = wide ? 12 : 6;
+    for (let k = 0; k < squares && visible.length; k++) {
+      const p = visible[(k * 11 + epoch * 7) % visible.length], s = 3 + (k % 3);
+      c.strokeStyle = 'rgba(37,42,36,.6)'; c.strokeRect(p.x - s, p.y - s, s * 2, s * 2);
+      if (wide && k % 4 === 0) { c.fillStyle = 'rgba(37,42,36,.6)'; c.fillText(`${((p.x - ox) / w).toFixed(2)} / ${((p.y - oy) / h).toFixed(2)}`, p.x + s + 4, p.y + 3); }
     }
 
-    // Micro trackers with jitter and sparse coordinate labels.
-    const micro = wide ? (dense ? 150 : quiet ? 40 : 90) : (dense ? 60 : 30);
-    for (let i = 0, n = 0; i < pts.length && n < micro; i += Math.max(1, Math.floor(pts.length / micro)), n++) {
-      const p = pts[i], j = Math.sin(clock * .009 + i) * .8, s = 2 + (i % 4);
-      c.strokeStyle = 'rgba(37,42,36,.5)'; c.strokeRect(p.x - s + j, p.y - s - j, s * 2, s * 2);
-      c.fillStyle = 'rgba(37,42,36,.8)'; c.fillRect(p.x - .6, p.y - .6, 1.3, 1.3);
-      if (wide && n % 7 === 0) { c.fillStyle = 'rgba(37,42,36,.55)'; c.fillText(`${((p.x - ox) / w).toFixed(2)} / ${((p.y - oy) / h).toFixed(2)}`, p.x + 6, p.y - 4); }
-    }
-
-    // Registration frames: hold, stretch, subdivide, reassemble. Words are the project's vocabulary.
-    const groups = wide ? (dense ? 9 : quiet ? 3 : 6) : 3;
-    const cycle = clock / 5100, epoch = Math.floor(cycle), raw = Math.min(1, (cycle % 1) * 4), ease = raw * raw * (3 - 2 * raw);
-    // Spread anchors so frames do not pile onto the densest ink.
-    const spread = [];
-    for (let i = (epoch * 37) % len, n = 0; n < len && spread.length < groups; n++, i = (i + 53) % len) { const p = pts[i]; if (spread.every(q => Math.hypot(q.x - p.x, q.y - p.y) > (wide ? 150 : 90))) spread.push(p); }
-    for (let k = 0; k < spread.length; k++) {
-      const anchor = spread[k];
-      const shape = e => { const seed = (k * 17 + e * 11) % 29; return { x: anchor.x + (seed % 3 - 1) * 24, y: anchor.y - 35 + (seed % 5) * 9, w: (wide ? 72 : 42) + (seed % 4) * (wide ? 24 : 12), h: 26 + (seed % 6) * (wide ? 17 : 10) }; };
-      const a = shape(epoch), b = shape(epoch + 1), box = {};
-      for (const key of ['x', 'y', 'w', 'h']) box[key] = a[key] + (b[key] - a[key]) * ease;
-      box.x = Math.max(ox + 10, Math.min(ox + w - box.w - 10, box.x - box.w / 2)); box.y = Math.max(oy + 26, Math.min(oy + h - box.h - 30, box.y));
-      for (let j = 0; j < 3; j++) { const off = j * (3 + ease * 4); c.strokeStyle = `rgba(37,42,36,${.55 - j * .14})`; c.strokeRect(box.x - off, box.y + off, box.w + off * 2, box.h); }
-      // Subdivision lines appear while the frame stretches.
-      if (ease < 1) { c.beginPath(); const parts = 2 + (k + epoch) % 3; for (let d = 1; d < parts; d++) { const x = box.x + box.w * d / parts; c.moveTo(x, box.y + 15); c.lineTo(x, box.y + box.h); } c.strokeStyle = `rgba(37,42,36,${.35 * (1 - ease)})`; c.stroke(); }
-      c.fillStyle = 'rgba(37,42,36,.82)'; c.fillRect(box.x, box.y, box.w, 14);
-      c.save(); c.beginPath(); c.rect(box.x + 3, box.y, box.w - 6, box.h); c.clip();
-      c.font = `${wide ? 8 : 7}px "Courier New",monospace`; c.fillStyle = '#eeeee8'; c.fillText(vocabulary[(k + epoch) % vocabulary.length], box.x + 4, box.y + 10);
-      c.fillStyle = 'rgba(37,42,36,.6)';
-      for (let row = 0; row < 1 + k % 3; row++) c.fillText(vocabulary[(k + row + 1) % vocabulary.length].toLowerCase(), box.x + 5 + ease * (row % 2) * 10, box.y + 25 + row * 11);
-      c.restore();
-      c.strokeStyle = 'rgba(37,42,36,.5)'; c.beginPath(); c.moveTo(box.x + box.w, box.y + box.h / 2); c.lineTo(anchor.x, anchor.y); c.stroke();
-      c.fillStyle = 'rgba(37,42,36,.9)'; c.fillRect(anchor.x - 2, anchor.y - 2, 4, 4);
-    }
-
-    // Primary trackers: corner brackets, IDs, live coordinates; a set changes each quarter turn.
-    const locked = clock < lockUntil;
-    const anchors = anchorSets[Math.floor(clock / PHASE) % anchorSets.length] || [];
-    const tracks = anchors.map((a, k) => {
-      const p = project(a.p, v, w, h, scale, lift), q = project([a.p[0] + .085, a.p[1] + .085, a.p[2]], v, w, h, scale, lift);
-      const s = Math.max(16, Math.abs(q.x - p.x) * 1.4) * (1 + (k % 3) * .35);
-      return { a, k, x: ox + p.x, y: oy + p.y, z: p.z, s };
-    });
+    // Three bracketed trackers on the features nearest the centre of view.
+    const tracks = [...visible].sort((a, b) => a.cx - b.cx).filter((t, i, all) => all.slice(0, i).every(o => Math.hypot(o.x - t.x, o.y - t.y) > 140)).slice(0, 3);
     for (const t of tracks) {
-      const { x, y, s } = t, hs = s / 2, L = Math.max(5, s * .28);
-      c.strokeStyle = 'rgba(37,42,36,.85)'; c.lineWidth = 1; c.beginPath();
-      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const cx = x + sx * hs, cy = y + sy * hs; c.moveTo(cx, cy - sy * L); c.lineTo(cx, cy); c.lineTo(cx - sx * L, cy); }
-      c.stroke(); c.lineWidth = .7;
-      if (locked && (t.k + serial) % 3 === 0) { c.fillStyle = 'rgba(37,64,47,.12)'; c.fillRect(x - hs - 3, y - hs - 3, s + 6, s + 6); c.strokeStyle = 'rgba(37,64,47,.9)'; c.strokeRect(x - hs - 3, y - hs - 3, s + 6, s + 6); }
-      c.fillStyle = 'rgba(37,42,36,.9)'; c.fillRect(x - 1.5, y - 1.5, 3, 3);
+      const s = 34, hs = s / 2, L = 8;
+      c.strokeStyle = 'rgba(37,42,36,.9)'; c.lineWidth = 1; c.beginPath();
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const cx = t.x + sx * hs, cy = t.y + sy * hs; c.moveTo(cx, cy - sy * L); c.lineTo(cx, cy); c.lineTo(cx - sx * L, cy); }
+      c.stroke();
+      c.fillStyle = 'rgba(37,42,36,.9)'; c.fillRect(t.x - 1.5, t.y - 1.5, 3, 3);
       if (wide) {
-        const tag = `T-${String(t.a.id).padStart(2, '0')}  ${((x - ox) / w).toFixed(2)} / ${((y - oy) / h).toFixed(2)}`;
-        c.fillStyle = 'rgba(37,42,36,.88)'; c.fillRect(x - hs, y - hs - 14, c.measureText(tag).width + 8, 12);
-        c.fillStyle = '#eeeee8'; c.fillText(tag, x - hs + 4, y - hs - 5);
-        c.fillStyle = 'rgba(37,42,36,.6)'; c.fillText(`z ${t.z.toFixed(2)}  c ${t.a.score.toFixed(2)}`, x - hs, y + hs + 11);
+        const tag = `T-${String(t.q.id).padStart(3, '0')}  ${((t.x - ox) / w).toFixed(2)} / ${((t.y - oy) / h).toFixed(2)}`;
+        c.fillStyle = 'rgba(37,42,36,.88)'; c.fillRect(t.x - hs, t.y - hs - 14, c.measureText(tag).width + 8, 12);
+        c.fillStyle = '#eeeee8'; c.fillText(tag, t.x - hs + 4, t.y - hs - 5);
       }
     }
     c.restore();
 
-    // Text readouts, updated a few times a second.
     const tick = Math.floor(clock / 250);
-    if (tick !== tableTick) {
-      tableTick = tick;
-      const deg = ((v.yaw * 180 / Math.PI) % 360 + 360) % 360;
-      yawText.textContent = `YAW ${deg.toFixed(1).padStart(5, '0')}°`;
-      trkText.textContent = `TRK ${tracks.length + micro}`;
+    if (tick !== readTick) {
+      readTick = tick;
+      const deg = v.yaw * 180 / Math.PI;
+      yawText.textContent = `PAN ${((v.pan / aspect + 1) / 2).toFixed(2)}  YAW ${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`;
+      trkText.textContent = `TRK ${tracks.length + squares}`;
     }
     plate.dataset.frame = String(Math.round(clock));
   }
