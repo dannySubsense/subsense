@@ -26,14 +26,14 @@
     const inner = document.createElement('div'); inner.className = 'inner'; s.append(inner);
     if (ch) {
       s.setAttribute('aria-label', ch.label);
-      const fig = document.createElement('figure'); fig.className = 'focus'; place(fig, ch.focus);
+      const fig = document.createElement('figure'); fig.className = 'focus'; if (ch.focus) place(fig, ch.focus);
       if (ch.stack) {
         // Rows of pictures and silent screen-recording loops, one above another, each row kept to its share of the height.
         fig.classList.add('stack'); fig.style.setProperty('--rows', ch.stack.length);
         ch.stack.forEach(items => { const row = document.createElement('div'); row.className = 'row'; items.forEach(it => row.append(media(it))); fig.append(row); });
       } else if (ch.video) {
         const v = document.createElement('video');
-        Object.assign(v, { src: ch.video.src, poster: ch.video.poster, controls: true, preload: 'metadata', playsInline: true }); v.dataset.main = ''; v.setAttribute('aria-label', ch.alt[0]);
+        Object.assign(v, { src: ch.video.src, poster: ch.video.poster, controls: true, preload: 'metadata', playsInline: true, loop: !!ch.video.loop }); v.dataset.main = ''; v.setAttribute('aria-label', ch.alt[0]);
         fig.append(v);
       } else if (ch.stop) {
         // Stop motion: one frame, the positions cut in turn; the programmed joint values beside it follow along.
@@ -62,8 +62,15 @@
         });
         fig.append(row);
       }
-      inner.append(fig);
+      if (ch.focus) inner.append(fig);
     }
+    // The apparatus as separate elements set on the grid, each named beneath in small type.
+    (ch?.parts || []).forEach(x => {
+      const f = document.createElement('figure'); f.className = 'focus part'; place(f, x); f.style.setProperty('--h', `${x.h}svh`);
+      const im = new Image(); im.src = x.part; im.alt = x.alt; f.append(im);
+      const k = document.createElement('figcaption'); k.textContent = x.label; f.append(k); inner.append(f);
+    });
+    if (ch?.stepParts) s.parts = [...inner.querySelectorAll('.part')];
     // A further picture set on the grid by itself.
     (ch?.extras || []).forEach(x => { const f = document.createElement('figure'); f.className = 'focus extra'; place(f, x); f.append(media(x)); inner.append(f); });
     inner.append(...blocks(blockList));
@@ -78,10 +85,16 @@
   const thumbs = chapters.map((ch, i) => {
     const b = document.createElement('button');
     b.className = 'thumb'; b.type = 'button'; b.setAttribute('aria-label', `${pad(i + 1)}: ${ch.label}`);
-    b.innerHTML = `<span class="n" aria-hidden="true">${pad(i + 1)}</span><img src="assets/rail/${ch.video ? ch.video.thumb : ch.images[0]}.jpg" alt="" loading="lazy">`;
+    b.innerHTML = `<span class="n" aria-hidden="true">${pad(i + 1)}</span><img src="${ch.thumb || 'assets/rail/' + (n => n.includes('.') ? n : n + '.jpg')(ch.video ? ch.video.thumb : ch.images[0])}" alt="" loading="lazy">`;
     b.addEventListener('click', () => { stopWalk(); go(i + 1); });
     rail.append(b); return b;
   });
+  // 00, the opening: a title card at the head of the rail, so the rail counts 00–11 like the counter.
+  const cover = document.createElement('button');
+  cover.className = 'thumb cover'; cover.type = 'button'; cover.setAttribute('aria-label', '00: Becoming Agential');
+  cover.innerHTML = '<span class="n" aria-hidden="true">00</span><span class="card" aria-hidden="true">BECOMING AGENTIAL<br>REORIENTING AGENCY</span>';
+  cover.addEventListener('click', () => { stopWalk(); go(0); });
+  rail.prepend(cover); thumbs.unshift(cover);
 
   // The current chapter is shown; the rail follows. On a phone, the chapter filling most of the screen is current.
   let current = -1;
@@ -98,11 +111,12 @@
       if (j !== k) { v.pause(); return; }
       v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
     }));
-    rail.classList.toggle('selecting', k > 0);
-    thumbs.forEach((t, j) => { const on = j === k - 1; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
-    if (k > 0) { const t = thumbs[k - 1]; rail.scrollTo({ top: t.offsetTop - rail.clientHeight / 2 + t.offsetHeight / 2, behavior: reduced ? 'auto' : 'smooth' }); }
+    rail.classList.add('selecting');
+    thumbs.forEach((t, j) => { const on = j === k; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
+    { const t = thumbs[k]; rail.scrollTo({ top: t.offsetTop - rail.clientHeight / 2 + t.offsetHeight / 2, behavior: reduced ? 'auto' : 'smooth' }); }
     stepper = 0; sections[k]?.querySelectorAll('.cell').forEach((c, j) => c.classList.toggle('lit', j === 0));
     if (sections[k]?.stop) showStop(sections[k], 0);
+    if (sections[k]?.parts) sections[k].parts.forEach((e, j) => e.classList.toggle('lit', j === 0));
     if (sections[k]?.steps) [...sections[k].steps.children].forEach((e, j) => e.classList.toggle('lit', j === 0));
     count.textContent = k > 0 ? `${pad(k)} / ${total}  ${chapters[k - 1].label}` : `00 / ${total}`;
   }
@@ -124,6 +138,7 @@
   setInterval(() => {
     const cur = sections[current]; if (!cur) return;
     if (cur.stop) { stepper = (stepper + 1) % cur.stop.frames.length; showStop(cur, stepper); return; }
+    if (cur.parts) { if (++tick % 2) return; stepper = (stepper + 1) % cur.parts.length; cur.parts.forEach((e, j) => e.classList.toggle('lit', j === stepper)); return; }
     if (cur.steps) { if (++tick % 2) return; const m = cur.steps.children; stepper = (stepper + 1) % m.length; [...m].forEach((e, j) => e.classList.toggle('lit', j === stepper)); return; }
     const cells = cur.querySelectorAll('.cell'); if (cells.length < 2) return;
     stepper = (stepper + 1) % cells.length; cells.forEach((c, j) => c.classList.toggle('lit', j === stepper));
@@ -149,6 +164,25 @@
     const step = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
     if (step) { e.preventDefault(); go(current + step); } else if (e.key === 'Home') go(0); else if (e.key === 'End') go(sections.length - 1);
   });
+  // Text never runs into the text below it: where a block wraps longer than its place allows, the blocks under it
+  // in the same columns move down just enough.
+  function settle() {
+    if (phone()) return;
+    sections.forEach(sec => {
+      const bl = [...sec.querySelectorAll('.block')]; bl.forEach(b => { b.style.marginTop = '0px'; });
+      const placed = [];
+      bl.sort((a, b) => a.offsetTop - b.offsetTop).forEach(b => {
+        let r = b.getBoundingClientRect();
+        for (const p of placed) {
+          if (Math.min(r.right, p.right) - Math.max(r.left, p.left) > 4 && r.top < p.bottom + 12 && r.bottom > p.top) {
+            b.style.marginTop = `${parseFloat(b.style.marginTop) + p.bottom + 12 - r.top}px`; r = b.getBoundingClientRect();
+          }
+        }
+        placed.push(r);
+      });
+    });
+  }
+  settle(); document.fonts?.ready.then(settle); addEventListener('resize', settle);
   setCurrent(0); setWalk(walking);
   document.body.dataset.ready = 'true';
 })();

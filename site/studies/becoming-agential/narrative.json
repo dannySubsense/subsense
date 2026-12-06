@@ -92,17 +92,10 @@
         3,
         4
       ],
-      "images": [
-        "agential-midi-poster"
-      ],
+      "images": [],
       "alt": [
         "TouchDesigner network receiving the plant's signal"
       ],
-      "focus": {
-        "c": 1,
-        "s": 6,
-        "t": "36%"
-      },
       "blocks": [
         {
           "c": 1,
@@ -138,6 +131,16 @@
           "t": "70%",
           "kind": "ref",
           "text": "AFTER KATE CRAWFORD, ATLAS OF AI"
+        }
+      ],
+      "thumb": "assets/rail/midi-sequence.jpg",
+      "extras": [
+        {
+          "loop": "midi-sequence",
+          "c": 1,
+          "s": 6,
+          "t": "36%",
+          "alt": "Screen recording: MIDI arriving in a TouchDesigner network"
         }
       ]
     },
@@ -177,7 +180,7 @@
           "s": 5,
           "t": "40%",
           "kind": "prose",
-          "text": "The project’s aim is to provide a framework to contextualize the social relationship with algorithms through a multispecies artistic engagement that brings nonhuman bioagents into the creative process."
+          "text": "The project’s aim is to provide a framework to contextualize the social relationship with algorithms through a\nmultispecies artistic engagement that brings nonhuman bioagents into the creative process."
         },
         {
           "c": 10,
@@ -255,7 +258,7 @@
         10
       ],
       "images": [
-        "proposal-plant"
+        "proposal-plant.svg"
       ],
       "alt": [
         "Plant, guqin, robotic arm and laptop in the studio"
@@ -305,13 +308,13 @@
       "stack": [
         [
           {
-            "img": "proposal-plant",
+            "img": "proposal-plant.svg",
             "alt": "Proposal 1: a plant, its signal, the robotic arm, the guqin and a human playing together"
           }
         ],
         [
           {
-            "img": "proposal-climate",
+            "img": "proposal-climate.svg",
             "alt": "Proposal 2: climate data, the robotic arm, the guqin and a human playing together"
           }
         ]
@@ -414,65 +417,83 @@
         15,
         16
       ],
-      "images": [
-        "apparatus-diagram"
-      ],
+      "images": [],
       "alt": [
         "Process diagram: plant, biodata sonification device, laptop, wifi router, MyCobot Pi, guqin"
       ],
-      "focus": {
-        "c": 1,
-        "s": 8,
-        "t": "24%"
-      },
       "blocks": [
         {
           "c": 1,
           "s": 5,
-          "t": "8%",
+          "t": "4%",
           "kind": "head",
           "text": "PROCESS DIAGRAM\nHARDWARE | SOFTWARE"
         },
         {
           "c": 10,
           "s": 3,
-          "t": "24%",
-          "kind": "ref",
-          "text": "SPIDER PLANT\nBIODATA SONIFICATION DEVICE\nLAPTOP\nWIFI ROUTER\nMYCOBOT PI\nGUQIN"
-        },
-        {
-          "c": 10,
-          "s": 3,
-          "t": "56%",
+          "t": "20%",
           "kind": "prose",
           "text": "Plant signals control the robotic arm across a local wifi network, in real-time communication."
         }
       ],
-      "steps": [
-        [
-          0,
-          19
-        ],
-        [
-          19,
-          34
-        ],
-        [
-          34,
-          50
-        ],
-        [
-          50,
-          69
-        ],
-        [
-          69,
-          83
-        ],
-        [
-          83,
-          100
-        ]
+      "thumb": "../../assets/apparatus-arm.png",
+      "stepParts": true,
+      "parts": [
+        {
+          "part": "../../assets/apparatus-plant.png",
+          "c": 1,
+          "s": 2,
+          "t": "26%",
+          "h": 32,
+          "label": "SPIDER PLANT",
+          "alt": "Spider plant"
+        },
+        {
+          "part": "../../assets/apparatus-sensor.png",
+          "c": 3,
+          "s": 1,
+          "t": "50%",
+          "h": 18,
+          "label": "BIODATA SONIFICATION DEVICE",
+          "alt": "Biodata sonification device"
+        },
+        {
+          "part": "../../assets/apparatus-laptop.png",
+          "c": 4,
+          "s": 3,
+          "t": "18%",
+          "h": 22,
+          "label": "LAPTOP · TOUCHDESIGNER",
+          "alt": "Laptop · touchdesigner"
+        },
+        {
+          "part": "../../assets/apparatus-router.png",
+          "c": 6,
+          "s": 2,
+          "t": "52%",
+          "h": 17,
+          "label": "WIFI ROUTER",
+          "alt": "Wifi router"
+        },
+        {
+          "part": "../../assets/apparatus-arm.png",
+          "c": 8,
+          "s": 2,
+          "t": "8%",
+          "h": 44,
+          "label": "MYCOBOT PI · ROBOTIC ARM",
+          "alt": "Mycobot pi · robotic arm"
+        },
+        {
+          "part": "../../assets/apparatus-guqin.png",
+          "c": 6,
+          "s": 6,
+          "t": "80%",
+          "h": 11,
+          "label": "GUQIN",
+          "alt": "Guqin"
+        }
       ]
     },
     {
@@ -481,17 +502,10 @@
         17,
         19
       ],
-      "images": [
-        "signal-diagram"
-      ],
+      "images": [],
       "alt": [
         "Signal collection: the plant's biodata device, MIDI, signal processing into TouchDesigner"
       ],
-      "focus": {
-        "c": 5,
-        "s": 8,
-        "t": "2%"
-      },
       "blocks": [
         {
           "c": 1,
@@ -518,10 +532,40 @@
       "extras": [
         {
           "loop": "signal-midi",
-          "c": 7,
+          "c": 5,
           "s": 6,
-          "t": "52%",
+          "t": "50%",
           "alt": "Screen recording: the plant's MIDI arriving in TouchDesigner"
+        }
+      ],
+      "thumb": "../../assets/apparatus-plant.png",
+      "parts": [
+        {
+          "part": "../../assets/apparatus-plant.png",
+          "c": 6,
+          "s": 2,
+          "t": "2%",
+          "h": 26,
+          "label": "SPIDER PLANT",
+          "alt": "Spider plant"
+        },
+        {
+          "part": "../../assets/apparatus-sensor.png",
+          "c": 8,
+          "s": 1,
+          "t": "12%",
+          "h": 15,
+          "label": "BIODATA DEVICE · MIDI",
+          "alt": "Biodata device · midi"
+        },
+        {
+          "part": "../../assets/apparatus-laptop.png",
+          "c": 10,
+          "s": 2,
+          "t": "4%",
+          "h": 15,
+          "label": "TOUCHDESIGNER",
+          "alt": "Touchdesigner"
         }
       ]
     },
@@ -534,17 +578,10 @@
         22,
         24
       ],
-      "images": [
-        "robot-diagram"
-      ],
+      "images": [],
       "alt": [
         "Real-time robot control: TouchDesigner and Python, over the wifi router, to the websocket server on the arm"
       ],
-      "focus": {
-        "c": 6,
-        "s": 7,
-        "t": "4%"
-      },
       "blocks": [
         {
           "c": 1,
@@ -568,27 +605,64 @@
           "text": "C2 | LOW STRING PLUCKING POSITIONS\nTHE MESSAGES RUN IN THE LOG AT RIGHT →"
         }
       ],
-      "stack": [
-        [
-          {
-            "img": "robot-diagram",
-            "alt": "Real-time robot control: TouchDesigner and Python, over the wifi router, to the websocket server on the arm"
-          }
-        ],
-        [
-          {
-            "loop": "robot-code",
-            "alt": "Screen recording: TouchDesigner sending position messages"
-          },
-          {
-            "loop": "robot-websocket",
-            "alt": "Screen recording: the websocket server on the arm receiving messages"
-          }
-        ]
+      "thumb": "../../assets/apparatus-router.png",
+      "parts": [
+        {
+          "part": "../../assets/apparatus-laptop.png",
+          "c": 6,
+          "s": 2,
+          "t": "6%",
+          "h": 14,
+          "label": "TOUCHDESIGNER · PYTHON",
+          "alt": "Touchdesigner · python"
+        },
+        {
+          "part": "../../assets/apparatus-router.png",
+          "c": 8,
+          "s": 2,
+          "t": "16%",
+          "h": 11,
+          "label": "WIFI ROUTER",
+          "alt": "Wifi router"
+        },
+        {
+          "part": "../../assets/apparatus-arm.png",
+          "c": 10,
+          "s": 1,
+          "t": "0%",
+          "h": 30,
+          "label": "WEBSOCKET SERVER · ARM",
+          "alt": "Websocket server · arm"
+        },
+        {
+          "part": "../../assets/apparatus-guqin.png",
+          "c": 6,
+          "s": 6,
+          "t": "38%",
+          "h": 8,
+          "label": "GUQIN",
+          "alt": "Guqin"
+        }
+      ],
+      "extras": [
+        {
+          "loop": "robot-code",
+          "c": 1,
+          "s": 5,
+          "t": "58%",
+          "alt": "Screen recording: TouchDesigner sending position messages"
+        },
+        {
+          "loop": "robot-websocket",
+          "c": 7,
+          "s": 5,
+          "t": "58%",
+          "alt": "Screen recording: the websocket server on the arm receiving messages"
+        }
       ]
     },
     {
-      "label": "CURRENTS 2027",
+      "label": "CURRENTS 2027 PROPOSAL",
       "slides": [
         25
       ],
@@ -596,44 +670,45 @@
       "video": {
         "src": "assets/performance.mp4",
         "poster": "assets/rail/performance.jpg",
-        "thumb": "performance"
+        "thumb": "performance",
+        "loop": true
       },
       "alt": [
         "Performance documentation: plant, robotic arm and human playing the guqin"
       ],
       "focus": {
         "c": 1,
-        "s": 7,
-        "t": "12%"
+        "s": 6,
+        "t": "10%"
       },
       "blocks": [
         {
-          "c": 9,
-          "s": 4,
-          "t": "6%",
+          "c": 7,
+          "s": 6,
+          "t": "4%",
           "kind": "head",
           "text": "BECOMING AGENTIAL\nPLANTS PLAY THE GUQIN"
         },
         {
-          "c": 9,
-          "s": 4,
-          "t": "20%",
+          "c": 7,
+          "s": 6,
+          "t": "14%",
           "kind": "head",
-          "text": "CURRENTS 2027\nSANTA FE"
+          "text": "PROPOSAL FOR CURRENTS 2027\nSANTA FE"
         },
         {
-          "c": 9,
-          "s": 4,
-          "t": "29%",
-          "kind": "prose",
-          "text": "Becoming Agential is a living, multispecies sound installation activated through scheduled human performances. A small high-desert plant assemblage, local environmental conditions, a guqin, and a robotic prosthesis form an unstable musical ecology. Plant biodata and conditions such as light, temperature, humidity, and soil moisture shape the apparatus's actions while a human performer listens, responds, and gradually develops intuition with the system. The work asks whether technology can become an instrument of attention rather than extraction: a means of learning to listen to another living being and, through it, to planetary forces too large to perceive directly."
-        },
-        {
-          "c": 1,
-          "s": 7,
-          "t": "78%",
+          "c": 7,
+          "s": 6,
+          "t": "23%",
           "kind": "ref",
-          "text": "PROPOSED INSTALLATION, 12 × 16 FT · EL MUSEO CULTURAL, SANTA FE · JUNE 11–20, 2027"
+          "text": "PROPOSED INSTALLATION, 12 × 16 FT\nEL MUSEO CULTURAL, SANTA FE · JUNE 11–20, 2027"
+        },
+        {
+          "c": 7,
+          "s": 6,
+          "t": "32%",
+          "kind": "prose",
+          "text": "Becoming Agential is proposed as a living, multispecies sound installation, activated through scheduled human performances. A small high-desert plant assemblage, local environmental conditions, a guqin, and a robotic prosthesis would form an unstable musical ecology. Plant biodata and conditions such as light, temperature, humidity, and soil moisture would shape the apparatus's actions while a human performer listens, responds, and gradually develops intuition with the system. The work asks whether technology can become an instrument of attention rather than extraction: a means of learning to listen to another living being and, through it, to planetary forces too large to perceive directly."
         }
       ]
     }

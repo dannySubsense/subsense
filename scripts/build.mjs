@@ -11,8 +11,8 @@ const files = new Set([
   ...archive.site.indexMedia.map(item => item.publicPath),
   // Unlisted test page for the Becoming Agential composition (noindex).
   ...['index.html', 'studies.css', 'signal-data.js', 'field.html', 'field.css', 'field.js', 'notation.js', 'studies.js', 'signal-clock.js', 'terrain.js',
-    'landscape.js', 'field-register.js', 'mist.js', 'layout.css', 'layout.js', 'narrative.json', 'assets/performance.mp4', ...['signal-midi', 'robot-code', 'robot-websocket'].map(n => `assets/${n}.mp4`), 'assets/rail/method-sketch.svg',
-    ...['becoming-agential', 'guqin-poster', 'agential-midi-poster', 'apparatus-diagram', 'signal-diagram', 'gesture-start', 'gesture-down', 'gesture-finish', 'photo-wide', 'photo-plant', 'photo-strings', 'photo-screen', 'photo-desk', 'performance', 'proposal-plant', 'proposal-climate', 'robot-diagram', 'signal-midi', 'robot-code', 'robot-websocket'].map(n => `assets/rail/${n}.jpg`), 'assets/shanshui-open-ink-v3.png',
+    'landscape.js', 'field-register.js', 'mist.js', 'layout.css', 'layout.js', 'narrative.json', 'assets/performance.mp4', ...['signal-midi', 'robot-code', 'robot-websocket', 'midi-sequence'].map(n => `assets/${n}.mp4`), 'assets/rail/method-sketch.svg', 'assets/rail/proposal-plant.svg', 'assets/rail/proposal-climate.svg',
+    ...['becoming-agential', 'guqin-poster', 'gesture-start', 'gesture-down', 'gesture-finish', 'photo-wide', 'photo-plant', 'photo-strings', 'photo-screen', 'photo-desk', 'performance', 'midi-sequence', 'signal-midi', 'robot-code', 'robot-websocket'].map(n => `assets/rail/${n}.jpg`), 'assets/shanshui-open-ink-v3.png',
     'assets/shanshui-mountain-field-v4.png', 'assets/qu-ding-summer-mountains.jpg'].map(file => `studies/becoming-agential/${file}`),
   ...['arm', 'guqin', 'laptop', 'plant', 'router', 'sensor'].map(name => `assets/apparatus-${name}.png`),
   ...['start', 'down', 'finish'].map(name => `assets/gesture-${name}.jpg`),
