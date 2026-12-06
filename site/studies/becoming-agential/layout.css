@@ -95,6 +95,7 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
   .block,.focus{position:static;width:auto;animation:none}
   .block.flip{transform:none;text-align:left}
   .imgs{flex-direction:column}
+  .code{font-size:8px;overflow-x:auto;max-width:100%}
   .log,.dots,.count,.credit,.readout{display:none}
   .motion{left:40px;top:8px;position:absolute}
   .rail{top:auto;left:0;right:0;width:auto;height:110px;flex-direction:row;overflow:auto hidden;padding:10px 16px;background:var(--paper);border-top:1px solid var(--hair)}

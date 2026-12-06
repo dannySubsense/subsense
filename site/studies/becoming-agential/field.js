@@ -187,8 +187,8 @@
     const scale = .78 * (1 + Math.sin(clock / 17000) * .05);
     return {
       pan: clock / 1000 * SPEED + pointer.sx * .15,
-      yaw: Math.sin(clock / 9500) * .1 + pointer.sx * .05, // the slight turn in and out
-      pitch: .04 + Math.sin(clock / 13000) * .03 + pointer.sy * .03,
+      yaw: Math.sin(clock / 14000) * .26 + pointer.sx * .05, // a slow turn in and out, enough to read the depth
+      pitch: .05 + Math.sin(clock / 17000) * .06 + pointer.sy * .03,
       scale, lift: .02,
     };
   }
@@ -334,17 +334,22 @@
       if (rand() < .25 && marks.length < 3) marks.push({ id, ch: JIANZI[Math.floor(rand() * JIANZI.length)], born: clock, life: 7000 + rand() * 6000, dx: 8 + rand() * 14, dy: -10 - rand() * 14 });
     } }
     for (const b of boxes) {
-      const q = onScreen.get(b.id), X0 = ox + q.sx - b.W * b.ax, Y0 = oy + q.sy - b.H * b.ay;
-      c.strokeStyle = 'rgba(20,24,20,.45)'; c.lineWidth = .5; c.strokeRect(X0, Y0, b.W, b.H);
-      c.fillStyle = 'rgba(20,24,20,.55)'; c.fillRect(ox + q.sx - 1, oy + q.sy - 1, 2, 2);
+      // Acquiring: for its first moments a box hunts — larger, twitching — then tightens onto the feature,
+      // with an occasional small twitch after.
+      const age = clock - b.born, hunt = Math.max(0, 1 - age / 900), tick = Math.floor(clock / 70);
+      const tw = hunt > 0 || (tick + b.id.length) % 47 === 0 ? 1 : 0, jr = (k) => (Math.sin((tick + k) * 12.9898 + b.W) * 43758.5453 % 1);
+      const grow = 1 + hunt * .35, jx = tw * (jr(1) * (2 + hunt * 9)), jy = tw * (jr(2) * (2 + hunt * 7));
+      const q = onScreen.get(b.id), BW = b.W * grow, BH = b.H * grow, X0 = ox + q.sx - BW * b.ax + jx, Y0 = oy + q.sy - BH * b.ay + jy;
+      c.strokeStyle = 'rgba(20,24,20,.78)'; c.lineWidth = .6; c.strokeRect(X0, Y0, BW, BH);
+      c.fillStyle = 'rgba(20,24,20,.8)'; c.fillRect(ox + q.sx - 1, oy + q.sy - 1, 2, 2);
       if (b.word >= 0 && wide) {
         // A title bar inside the box with a phrase from the project, and two quieter lines beneath.
-        c.save(); c.beginPath(); c.rect(X0, Y0, b.W, b.H); c.clip();
-        c.fillStyle = 'rgba(20,24,20,.42)'; c.fillRect(X0, Y0, b.W, 12); c.fillStyle = '#eeeee8'; c.fillText(VOCAB[b.word], X0 + 3, Y0 + 9);
+        c.save(); c.beginPath(); c.rect(X0, Y0, BW, BH); c.clip();
+        c.fillStyle = 'rgba(20,24,20,.7)'; c.fillRect(X0, Y0, BW, 12); c.fillStyle = '#eeeee8'; c.fillText(VOCAB[b.word], X0 + 3, Y0 + 9);
         c.fillStyle = 'rgba(20,24,20,.5)';
-        for (let r = 1; r < 3 && 12 + r * 11 < b.H; r++) c.fillText(VOCAB[(b.word + r) % VOCAB.length].toLowerCase(), X0 + 4 + (r % 2) * 6, Y0 + 12 + r * 11);
+        for (let r = 1; r < 3 && 12 + r * 11 < BH; r++) c.fillText(VOCAB[(b.word + r) % VOCAB.length].toLowerCase(), X0 + 4 + (r % 2) * 6, Y0 + 12 + r * 11);
         c.restore();
-      } else if (b.tag && wide) { const tw = c.measureText(b.tag).width + 6; c.fillStyle = 'rgba(20,24,20,.6)'; c.fillRect(X0, Y0 - 11, tw, 10); c.fillStyle = '#eeeee8'; c.fillText(b.tag, X0 + 3, Y0 - 3); }
+      } else if (b.tag && wide) { const tw = c.measureText(b.tag).width + 6; c.fillStyle = 'rgba(20,24,20,.85)'; c.fillRect(X0, Y0 - 11, tw, 10); c.fillStyle = '#eeeee8'; c.fillText(b.tag, X0 + 3, Y0 - 3); }
       if (b.coords && wide) { const p = q.p; c.fillStyle = 'rgba(20,24,20,.5)'; c.fillText(`${(p[0] / (2 * aspect) + .5).toFixed(2)} / ${(.5 - p[1] / 2).toFixed(2)}`, ox + q.sx + 5, oy + q.sy + 10); }
     }
     c.globalAlpha = 1;
