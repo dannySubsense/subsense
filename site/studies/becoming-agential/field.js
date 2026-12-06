@@ -113,16 +113,17 @@
 
   // ---- WebGL ----
   const uintIndex = gl.getExtension('OES_element_index_uint');
-  const vs = `attribute vec3 aPos;attribute vec4 aShade;attribute vec4 aColor;uniform float uPan,uYaw,uPitch,uScale,uAspect,uDpr,uPulse,uLift,uTime,uSpan,uSize,uTile,uMir;varying vec4 vShade;varying vec4 vColor;varying float vDepth;
-  void main(){vec3 p=aPos;
+  const vs = `attribute vec3 aPos;attribute vec4 aShade;attribute vec4 aColor;uniform float uPan,uYaw,uPitch,uScale,uAspect,uDpr,uPulse,uLift,uTime,uSpan,uSize,uTile,uMir,uSeed;varying vec4 vShade;varying vec4 vColor;varying float vDepth;varying float vRnd;
+  void main(){vec3 p=aPos;vRnd=fract(sin(dot(aPos.xy,vec2(12.9898,78.233)))*43758.5453);
   if(aColor.w>.5&&aColor.w<1.5){p.x=mod(p.x+uTime*aShade.z+uSpan,2.*uSpan)-uSpan;p.y+=sin(p.x*2.3+aShade.w+uTime*.25)*.035;p.z+=sin(uTime*.3+aShade.w)*.03;}
   else{float drift=(1.-aShade.x)*(1.-aShade.y);p.x+=sin(uTime*.45+aPos.y*14.+aPos.x*3.)*.006*drift;p.y+=cos(uTime*.38+aPos.x*11.)*.004*drift;}
   p.x=uTile+(uMir>.5?-p.x:p.x);
   p.x-=uPan;float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);p=vec3(p.x,p.y*cp-p.z*sp,p.y*sp+p.z*cp);
-  p.x+=sin(aPos.y*37.+uPulse*9.)*uPulse*.008*aShade.y;float f=3.2/(3.2-p.z);gl_Position=vec4(p.x*f*uScale/uAspect,p.y*f*uScale+uLift,-p.z*.2,1.);
+  float f=3.2/(3.2-p.z);gl_Position=vec4(p.x*f*uScale/uAspect,p.y*f*uScale+uLift,-p.z*.2,1.);
+  if(uPulse>0.){float band=floor((gl_Position.y+1.)*(14.+mod(uSeed,3.)*9.));float h=fract(sin(band*12.9898+uSeed*78.233)*43758.5453);if(h>.78)gl_Position.x+=(fract(h*91.7)-.5)*.06*uPulse;}
   float size=aColor.w>.5?3.2+aShade.z*40.:(.7+aShade.x*1.05)*(1.-aShade.y*.2);gl_PointSize=uDpr*uSize*size*f;vShade=aShade;vColor=aColor;vDepth=p.z;}`;
-  const fs = `precision mediump float;varying vec4 vShade;varying vec4 vColor;varying float vDepth;uniform float uLines,uO,uBack;
-  void main(){float ink=vShade.x;float near=clamp(.8+vDepth*.4,.45,1.)*smoothstep(0.,uO,vShade.z)*smoothstep(0.,uO,1.-vShade.z);
+  const fs = `precision highp float;varying vec4 vShade;varying vec4 vColor;varying float vDepth;varying float vRnd;uniform float uLines,uO,uBack;
+  void main(){float ink=vShade.x;float edge=smoothstep(0.,uO,vShade.z)*smoothstep(0.,uO,1.-vShade.z);if(vRnd>edge)discard;float near=clamp(.8+vDepth*.4,.45,1.);
   if(uLines>.5){gl_FragColor=vec4(.13,.2,.16,.14*near*ink*(1.-uBack*.6));return;}
   float d=distance(gl_PointCoord,vec2(.5));if(d>.5&&vColor.w<.5)discard;if(vColor.w>1.5&&d>.5)discard;
   vec3 src=vColor.rgb;float g=dot(src,vec3(.3,.59,.11));vec3 wash=clamp(mix(vec3(g),src,3.)*1.45,0.,1.);
@@ -138,7 +139,7 @@
   const prog = gl.createProgram();
   gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog);
   const U = name => gl.getUniformLocation(prog, name);
-  const u = Object.fromEntries(['Pan', 'Yaw', 'Pitch', 'Scale', 'Aspect', 'Dpr', 'Pulse', 'Lines', 'Lift', 'Time', 'Span', 'Size', 'Tile', 'Mir', 'O', 'Back'].map(n => [n, U('u' + n)]));
+  const u = Object.fromEntries(['Pan', 'Yaw', 'Pitch', 'Scale', 'Aspect', 'Dpr', 'Pulse', 'Lines', 'Lift', 'Time', 'Span', 'Size', 'Tile', 'Mir', 'O', 'Back', 'Seed'].map(n => [n, U('u' + n)]));
   const posBuf = gl.createBuffer(), shadeBuf = gl.createBuffer(), colorBuf = gl.createBuffer(), lineBuf = gl.createBuffer();
   function upload() {
     gl.bindBuffer(gl.ARRAY_BUFFER, posBuf); gl.bufferData(gl.ARRAY_BUFFER, cloud.pos, gl.STATIC_DRAW);
@@ -148,7 +149,7 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, colorBuf); gl.bufferData(gl.ARRAY_BUFFER, cloud.color, gl.STATIC_DRAW);
     const aColor = gl.getAttribLocation(prog, 'aColor'); gl.enableVertexAttribArray(aColor); gl.vertexAttribPointer(aColor, 4, gl.FLOAT, false, 0, 0);
     if (uintIndex) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, lineBuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, cloud.lines, gl.STATIC_DRAW); }
-    stage.prepend(canvas); stage.classList.add('live');
+    stage.prepend(canvas); canvas.after(film); stage.classList.add('live');
   }
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
 
@@ -158,17 +159,24 @@
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); pointer.x = (e.clientX - r.left) / r.width * 2 - 1; pointer.y = (e.clientY - r.top) / r.height * 2 - 1; });
   stage.addEventListener('pointerleave', () => { pointer.x = 0; pointer.y = 0; });
-  window.addEventListener('signal-burst', () => { pulse = 1; feed.scrollTop = feed.scrollHeight; });
+  // Now and then a signal burst tears the image into a few horizontal slices that slip sideways,
+  // held for a moment in two or three steps, then snap back.
+  let glitchUntil = 0, glitchNext = 6000, slices = 0, seedAt = 0;
+  window.addEventListener('signal-burst', () => {
+    feed.scrollTop = feed.scrollHeight;
+    if (clock < glitchNext) return;
+    glitchUntil = clock + 260 + Math.random() * 320; glitchNext = clock + 9000 + Math.random() * 9000; seedAt = 0;
+  });
   feed.scrollTop = feed.scrollHeight;
 
   // One panorama, travelled slowly from end to end and back: no copies, so no joins.
-  const CROSSING = 90000; // one left-to-right pass, in milliseconds
+  // The scroll repeats without end. Copies overlap by a wide margin, and across that margin each point
+  // belongs to one copy or the other, so the two landscapes dissolve into each other rather than double up.
+  const SPEED = .04, OVERLAP = .3; // world units per second; share of the scroll's width shared by neighbours
   function view(w, h) {
     const scale = .78 * (1 + Math.sin(clock / 17000) * .05);
-    const half = (w / h) / scale * .92, span = Math.max(0, aspect - half);
-    const s = (clock % (CROSSING * 2)) / CROSSING, travel = s < 1 ? s : 2 - s, eased = travel * travel * (3 - 2 * travel);
     return {
-      pan: -span + eased * span * 2 + pointer.sx * .15,
+      pan: clock / 1000 * SPEED + pointer.sx * .15,
       yaw: Math.sin(clock / 9500) * .1 + pointer.sx * .05, // the slight turn in and out
       pitch: .04 + Math.sin(clock / 13000) * .03 + pointer.sy * .03,
       scale, lift: .02,
@@ -182,23 +190,54 @@
     return { x: (x * f * v.scale / (w / h) * .5 + .5) * w, y: (.5 - (y * f * v.scale + v.lift) * .5) * h, z };
   }
 
+  // ---- Film surface: moving grain, and a little dust and hair that drift across it ----
+  const film = document.createElement('canvas'); film.className = 'film'; film.setAttribute('aria-hidden', 'true');
+  film.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+  const fctx = film.getContext('2d');
+  const grains = Array.from({ length: 4 }, () => {
+    const g = document.createElement('canvas'); g.width = g.height = 256; const x = g.getContext('2d'), d = x.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) { const n = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = n < .5 ? 20 : 250; d.data[i + 3] = Math.random() < .35 ? Math.abs(n - .5) * 34 : 0; }
+    x.putImageData(d, 0, 0); return fctx.createPattern(g, 'repeat');
+  });
+  const motes = [];
+  const mote = () => { const hair = Math.random() < .18; return { x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .00002, vy: (Math.random() - .3) * .000015, r: hair ? 0 : .6 + Math.random() * 1.6, len: hair ? 18 + Math.random() * 60 : 0, bend: (Math.random() - .5) * 30, rot: Math.random() * Math.PI, a: .15 + Math.random() * .35, born: clock, life: 3000 + Math.random() * 9000 }; };
+  for (let i = 0; i < 26; i++) motes.push(mote());
+  function drawFilm(w, h, dt) {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    if (film.width !== Math.round(w * dpr) || film.height !== Math.round(h * dpr)) { film.width = Math.round(w * dpr); film.height = Math.round(h * dpr); }
+    const c = fctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    c.globalAlpha = backdrop ? .4 : .55; c.fillStyle = grains[Math.floor(clock / 83) % 4]; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i]; m.x += m.vx * dt; m.y += m.vy * dt;
+      const age = clock - m.born; if (age > m.life || m.x < -.05 || m.x > 1.05 || m.y < -.05 || m.y > 1.05) { motes[i] = mote(); continue; }
+      const a = m.a * Math.min(1, age / 500, (m.life - age) / 700) * (.75 + .25 * Math.sin(clock / 70 + i));
+      const X = m.x * w, Y = m.y * h;
+      c.strokeStyle = c.fillStyle = `rgba(18,20,18,${a.toFixed(3)})`;
+      if (m.len) { c.lineWidth = .5; c.beginPath(); c.moveTo(X, Y); c.quadraticCurveTo(X + Math.cos(m.rot) * m.len / 2 + m.bend, Y + Math.sin(m.rot) * m.len / 2 - m.bend, X + Math.cos(m.rot) * m.len, Y + Math.sin(m.rot) * m.len); c.stroke(); }
+      else { c.beginPath(); c.arc(X, Y, m.r, 0, Math.PI * 2); c.fill(); }
+    }
+  }
+
   const yawText = document.querySelector('#readout-yaw'), trkText = document.querySelector('#readout-tracks');
   let readTick = -1;
 
   function frame(t) {
     requestAnimationFrame(frame);
     const dt = last ? Math.min(t - last, 100) : 0; last = t;
-    if (!paused && !document.hidden) { clock += dt; pulse = Math.max(0, pulse - dt / 900); }
+    if (!paused && !document.hidden) clock += dt;
+    if (typeof signalRows === 'undefined' && clock > glitchNext) { glitchUntil = clock + 260 + Math.random() * 320; glitchNext = clock + 12000 + Math.random() * 12000; seedAt = 0; } // pages without the plant signal glitch on their own
+    pulse = clock < glitchUntil ? (backdrop ? .5 : 1) : 0;
+    if (pulse && clock > seedAt) { slices = Math.floor(Math.random() * 1000); seedAt = clock + 90 + Math.random() * 120; }
     pointer.sx += (pointer.x - pointer.sx) * .05; pointer.sy += (pointer.y - pointer.sy) * .05;
     if (!cloud) return;
     const dpr = Math.min(devicePixelRatio || 1, 2), w = stage.clientWidth, h = stage.clientHeight;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    const v = view(w, h);
-    gl.uniform1f(u.Pan, v.pan); gl.uniform1f(u.Yaw, v.yaw); gl.uniform1f(u.Pitch, v.pitch); gl.uniform1f(u.Scale, v.scale); gl.uniform1f(u.Aspect, w / h); gl.uniform1f(u.Dpr, dpr); gl.uniform1f(u.Pulse, pulse); gl.uniform1f(u.Lift, v.lift); gl.uniform1f(u.Time, clock / 1000); gl.uniform1f(u.Span, aspect); gl.uniform1f(u.Size, Math.max(1, h / 700)); gl.uniform1f(u.O, .0001); gl.uniform1f(u.Back, backdrop ? 1 : 0);
-    const tiles = [];
-    for (const t of [{ k: 0, x: 0, mir: false }]) {
-      tiles.push(t);
+    const v = view(w, h); drawFilm(w, h, paused ? 0 : dt);
+    gl.uniform1f(u.Pan, v.pan); gl.uniform1f(u.Yaw, v.yaw); gl.uniform1f(u.Pitch, v.pitch); gl.uniform1f(u.Scale, v.scale); gl.uniform1f(u.Aspect, w / h); gl.uniform1f(u.Dpr, dpr); gl.uniform1f(u.Pulse, pulse); gl.uniform1f(u.Seed, slices); gl.uniform1f(u.Lift, v.lift); gl.uniform1f(u.Time, clock / 1000); gl.uniform1f(u.Span, aspect); gl.uniform1f(u.Size, Math.max(1, h / 700)); gl.uniform1f(u.O, OVERLAP); gl.uniform1f(u.Back, backdrop ? 1 : 0);
+    const step = 2 * aspect * (1 - OVERLAP), reach = (w / h) / v.scale * 1.5 + aspect, tiles = [];
+    for (let k = Math.round((v.pan - reach) / step); k <= Math.round((v.pan + reach) / step); k++) {
+      const t = { k, x: k * step, mir: false }; tiles.push(t);
       gl.uniform1f(u.Tile, t.x); gl.uniform1f(u.Mir, t.mir ? 1 : 0);
       if (uintIndex) { gl.uniform1f(u.Lines, 1); gl.drawElements(gl.LINES, cloud.lines.length, gl.UNSIGNED_INT, 0); }
       gl.uniform1f(u.Lines, 0); gl.drawArrays(gl.POINTS, 0, cloud.count);
@@ -209,7 +248,10 @@
 
   // As in the reference: hairline boxes of many sizes cluster on the subject in view.
   // Boxes ride with their features, then vanish and new ones appear.
-  const boxes = []; let nextSpawn = 0;
+  const boxes = [], marks = []; let nextSpawn = 0;
+  // Phrases from the project's own vocabulary, and guqin playing marks: yin, nao, shang, xia, and the pluck strokes gou, tiao.
+  const VOCAB = ['REORIENTING AGENCY', 'RESPONSE / ANTICIPATION', 'MULTISPECIES ECOLOGIES', 'PLANT / HUMAN / PROSTHETIC ACTOR', 'MOVEMENT / SOUND', 'CONDITIONS OF ENCOUNTER'];
+  const JIANZI = ['吟', '猱', '上', '下', '勾', '挑'];
   let seed = 7;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   function drawTracking(v, w, h, tiles) {
@@ -224,7 +266,7 @@
     c.stroke();
 
     const onScreen = new Map();
-    for (const t of tiles) for (const q of candidates) { const p = project([t.x + (t.mir ? -q.p[0] : q.p[0]), q.p[1], q.p[2]], v, w, h); if (p.x > 0 && p.x < w && p.y > 0 && p.y < h) onScreen.set(`${t.k}:${q.id}`, { sx: p.x, sy: p.y }); }
+    for (const t of tiles) for (const q of candidates) { const cu = q.p[0] / (2 * aspect) + .5; if (cu < OVERLAP / 2 || cu > 1 - OVERLAP / 2) continue; const p = project([t.x + (t.mir ? -q.p[0] : q.p[0]), q.p[1], q.p[2]], v, w, h); if (p.x > 0 && p.x < w && p.y > 0 && p.y < h) onScreen.set(`${t.k}:${q.id}`, { sx: p.x, sy: p.y, p: q.p }); }
     // The subject: the dense ink nearest the centre of the view.
     const all = [...onScreen.entries()];
     const subject = all.filter(([, q]) => Math.abs(q.sx - w / 2) < w * .2 && q.sy > h * .12 && q.sy < h * .88);
@@ -238,7 +280,8 @@
       if (boxes.length < want && pool.length) {
       const [id] = rand() < .8 ? pool[Math.floor(rand() * pool.length)] : all[Math.floor(rand() * all.length)];
       const W = 22 + Math.pow(rand(), 1.6) * 150, H = W * (.55 + rand() * .9);
-      boxes.push({ id, W, H, ax: rand(), ay: rand(), born: clock, life: 4500 + rand() * 5500, tag: rand() < .6 ? `T-${String(100 + Math.floor(rand() * 900))}  ${(.6 + rand() * .39).toFixed(2)}` : null });
+      boxes.push({ id, W, H, ax: rand(), ay: rand(), born: clock, life: 4500 + rand() * 5500, tag: rand() < .6 ? `T-${String(100 + Math.floor(rand() * 900))}  ${(.6 + rand() * .39).toFixed(2)}` : null, word: W > 85 && rand() < .35 ? Math.floor(rand() * VOCAB.length) : -1, coords: rand() < .3 });
+      if (rand() < .25 && marks.length < 3) marks.push({ id, ch: JIANZI[Math.floor(rand() * JIANZI.length)], born: clock, life: 7000 + rand() * 6000, dx: 8 + rand() * 14, dy: -10 - rand() * 14 });
     } }
     for (const b of boxes) {
       const q = onScreen.get(b.id), X0 = ox + q.sx - b.W * b.ax, Y0 = oy + q.sy - b.H * b.ay;
@@ -246,9 +289,26 @@
       c.globalAlpha = Math.max(0, a);
       c.strokeStyle = 'rgba(20,24,20,.45)'; c.lineWidth = .5; c.strokeRect(X0, Y0, b.W, b.H);
       c.fillStyle = 'rgba(20,24,20,.55)'; c.fillRect(ox + q.sx - 1, oy + q.sy - 1, 2, 2);
-      if (b.tag && wide) { const tw = c.measureText(b.tag).width + 6; c.fillStyle = 'rgba(20,24,20,.6)'; c.fillRect(X0, Y0 - 11, tw, 10); c.fillStyle = '#eeeee8'; c.fillText(b.tag, X0 + 3, Y0 - 3); }
+      if (b.word >= 0 && wide) {
+        // A title bar inside the box with a phrase from the project, and two quieter lines beneath.
+        c.save(); c.beginPath(); c.rect(X0, Y0, b.W, b.H); c.clip();
+        c.fillStyle = 'rgba(20,24,20,.42)'; c.fillRect(X0, Y0, b.W, 12); c.fillStyle = '#eeeee8'; c.fillText(VOCAB[b.word], X0 + 3, Y0 + 9);
+        c.fillStyle = 'rgba(20,24,20,.5)';
+        for (let r = 1; r < 3 && 12 + r * 11 < b.H; r++) c.fillText(VOCAB[(b.word + r) % VOCAB.length].toLowerCase(), X0 + 4 + (r % 2) * 6, Y0 + 12 + r * 11);
+        c.restore();
+      } else if (b.tag && wide) { const tw = c.measureText(b.tag).width + 6; c.fillStyle = 'rgba(20,24,20,.6)'; c.fillRect(X0, Y0 - 11, tw, 10); c.fillStyle = '#eeeee8'; c.fillText(b.tag, X0 + 3, Y0 - 3); }
+      if (b.coords && wide) { const p = q.p; c.fillStyle = 'rgba(20,24,20,.5)'; c.fillText(`${(p[0] / (2 * aspect) + .5).toFixed(2)} / ${(.5 - p[1] / 2).toFixed(2)}`, ox + q.sx + 5, oy + q.sy + 10); }
     }
     c.globalAlpha = 1;
+    // Guqin notation (jianzi) marks drift beside a few tracked features, then fade.
+    for (let i = marks.length - 1; i >= 0; i--) {
+      const m = marks[i], q = onScreen.get(m.id), age = clock - m.born;
+      if (!q || age > m.life) { marks.splice(i, 1); continue; }
+      c.globalAlpha = Math.max(0, Math.min(1, age / 900, (m.life - age) / 1200)) * .55;
+      c.font = '13px "Songti SC","Noto Serif CJK SC",serif'; c.fillStyle = '#141614';
+      c.fillText(m.ch, ox + q.sx + m.dx + Math.sin(clock / 1700 + i) * 3, oy + q.sy + m.dy + Math.cos(clock / 2100 + i) * 2);
+    }
+    c.globalAlpha = 1; c.font = '8px "Courier New", monospace';
     const tracks = { length: boxes.length }, squares = 0;
     c.restore();
 
