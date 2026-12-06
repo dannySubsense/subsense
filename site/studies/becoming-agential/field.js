@@ -231,10 +231,10 @@
       b.seen = b.seen || clock;
       const age = clock - b.seen, acquire = Math.min(1, age / 450), grow = 1 + (1 - acquire) * .5;
       const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hw = (x1 - x0) / 2 * grow + 3, hh = (y1 - y0) / 2 * grow + 3;
-      const X0 = ox + cx - hw, Y0 = oy + cy - hh, W = hw * 2, H = hh * 2, L = Math.min(10, W / 4, H / 4);
+      const X0 = ox + cx - hw, Y0 = oy + cy - hh, W = hw * 2, H = hh * 2, L = Math.min(14, W / 3, H / 3);
       c.globalAlpha = inside * (acquire < 1 ? .5 + acquire * .5 : 1);
-      c.strokeStyle = 'rgba(37,42,36,.22)'; c.lineWidth = .6; c.strokeRect(X0, Y0, W, H);
-      c.strokeStyle = 'rgba(37,42,36,.9)'; c.lineWidth = 1.1; c.beginPath();
+      c.strokeStyle = 'rgba(37,42,36,.45)'; c.lineWidth = 1; c.strokeRect(X0, Y0, W, H);
+      c.strokeStyle = 'rgba(20,24,20,.95)'; c.lineWidth = 2; c.beginPath();
       for (const [sx, sy] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const px2 = X0 + sx * W, py2 = Y0 + sy * H, dx = sx ? -1 : 1, dy = sy ? -1 : 1; c.moveTo(px2, py2 + dy * L); c.lineTo(px2, py2); c.lineTo(px2 + dx * L, py2); }
       c.stroke();
       c.strokeStyle = 'rgba(37,42,36,.7)'; c.lineWidth = .7; c.beginPath(); c.moveTo(ox + cx - 3, oy + cy); c.lineTo(ox + cx + 3, oy + cy); c.moveTo(ox + cx, oy + cy - 3); c.lineTo(ox + cx, oy + cy + 3); c.stroke();
