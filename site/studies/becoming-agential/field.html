@@ -5,47 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Becoming Agential — field</title>
-<link rel="stylesheet" href="field.css">
+<link rel="stylesheet" href="layout.css">
 </head>
 <body>
-<header class="bar">
-  <a class="wordmark" href="./">subsense<span aria-hidden="true">✳</span></a>
-  <div class="title"><h1>Becoming Agential</h1><p>multispecies ecologies / Danny Clarke / 2022</p></div>
-  <button id="motion" aria-pressed="false">Pause motion</button>
-</header>
+<figure class="stage backdrop" id="stage" data-mode="backdrop" aria-hidden="true">
+  <img class="stage-fallback" src="assets/qu-ding-summer-mountains.jpg" data-masks="0.70,0,1,0.38" alt="">
+  <canvas class="overlay"></canvas>
+</figure>
+<main class="field scene" aria-label="Becoming Agential: the work's images and narrative on an open grid, over the landscape as a point cloud">
+  <p class="spine" aria-hidden="true">BECOMING AGENTIAL / MULTISPECIES ECOLOGIES / DANNY CLARKE / HARVARD GSD / 2022</p>
+  <span class="accent" aria-hidden="true"></span>
+  <div class="dots" aria-hidden="true"></div>
+  <h1 class="visually-hidden">Becoming Agential</h1>
+  <button class="motion" id="motion" type="button" aria-pressed="false">Pause motion</button>
 
-<main class="plate scene" aria-label="Field: the landscape as a turning point cloud, tracked">
-  <div class="plate-head"><span>03 / FIELD</span><span>LANDSCAPE / SIGNAL / TRACKING</span><span id="readout-yaw">YAW +0.0°</span></div>
+  <div class="canvas" id="canvas" aria-live="polite">
+    <figure class="focus" id="focus" hidden><img alt=""><figcaption></figcaption></figure>
+    <div class="blocks" id="blocks"></div>
+  </div>
 
-  <ol class="apparatus" aria-label="Apparatus">
-    <li data-node="plant"><span class="disc"><img src="../../assets/apparatus-plant.png" alt="Plant with electrode leads"></span><span class="label">01 / bioagent</span></li>
-    <li data-node="sensor"><span class="disc"><img src="../../assets/apparatus-sensor.png" alt="Biodata sonification device"></span><span class="label">02 / conductivity</span></li>
-    <li data-node="laptop"><span class="disc"><img src="../../assets/apparatus-laptop.png" alt="Laptop running TouchDesigner"></span><span class="label">03 / translation</span></li>
-    <li data-node="router"><span class="disc"><img src="../../assets/apparatus-router.png" alt="Wireless router"></span><span class="label">04 / transmission</span></li>
-    <li data-node="arm"><span class="disc"><img src="../../assets/apparatus-arm.png" alt="Robotic arm"></span><span class="label">05 / prosthetic actor</span></li>
-    <li data-node="guqin"><span class="disc"><img src="../../assets/apparatus-guqin.png" alt="Guqin"></span><span class="label">06 / shared instrument</span></li>
-  </ol>
-
-  <figure class="stage" id="stage">
-    <img class="stage-fallback" src="assets/qu-ding-summer-mountains.jpg" data-masks="0.70,0,1,0.38" alt="Summer Mountains, a Northern Song handscroll of peaks, trees and water, rendered as a point cloud that pans across the scroll with tracking marks">
-    <figcaption class="stage-foot"><span id="readout-points">PTS —</span><span>Summer Mountains, attributed to Qu Ding, ca. 1050 · The Met, public domain</span><span id="readout-tracks">TRK 0</span></figcaption>
-  </figure>
-
-  <aside class="log">
-    <div class="panel-head"><span>POSITION MESSAGES / LOG</span><span>00:20</span></div>
+  <aside class="log" aria-label="Position messages sent to the robotic arm">
+    <p class="log-k">POSITION MESSAGES / LOG</p>
     <div class="feed" data-signal><pre class="signal-feed"></pre></div>
   </aside>
+  <p class="readout" aria-hidden="true"><span id="readout-points">PTS —</span><span id="readout-tracks">TRK 0</span><span id="readout-yaw">X 0.00</span></p>
+  <p class="credit">Landscape: Summer Mountains, attributed to Qu Ding, ca. 1050 · The Met, public domain</p>
 
-  <div class="plate-base">
-    <div><span class="k">NOTATION / MOVEMENT</span><span>Shang — upward glide</span><span>Yin — small vibrato</span><span>Xia — downward glide</span><span>Nao — medium vibrato</span></div>
-    <div class="gesture"><img src="../../assets/gesture-start.jpg" alt="Robotic arm at the start of a pluck"><img src="../../assets/gesture-down.jpg" alt="Robotic arm lowered onto the strings"><img src="../../assets/gesture-finish.jpg" alt="Robotic arm at the end of a pluck"><span class="k">START / DOWN / FINISH</span></div>
-    <div><span class="k">RELATIONS</span><span>plant → conductivity → MIDI</span><span>translation → movement → sound</span><span>response / anticipation</span></div>
-  </div>
-  <canvas class="overlay" aria-hidden="true"></canvas>
+  <nav class="rail" id="rail" aria-label="Images"></nav>
+  <p class="count" id="count" aria-hidden="true">00 / 12</p>
 </main>
-
 <script src="signal-data.js"></script>
 <script src="signal-clock.js"></script>
 <script src="field.js"></script>
+<script src="layout.js"></script>
 </body>
 </html>
