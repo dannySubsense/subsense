@@ -18,21 +18,19 @@
   <div class="dots" aria-hidden="true"></div>
   <h1 class="visually-hidden">Becoming Agential</h1>
   <button class="motion" id="motion" type="button" aria-pressed="false">Pause motion</button>
+  <button class="walk" id="walk" type="button" aria-pressed="true">Walkthrough ■ stop</button>
 
-  <div class="canvas" id="canvas" aria-live="polite">
-    <figure class="focus" id="focus" hidden><img alt=""><figcaption></figcaption></figure>
-    <div class="blocks" id="blocks"></div>
-  </div>
+  <div class="canvas" id="canvas"></div>
 
   <aside class="log" aria-label="Position messages sent to the robotic arm">
     <p class="log-k">POSITION MESSAGES / LOG</p>
     <div class="feed" data-signal><pre class="signal-feed"></pre></div>
+    <p class="readout" aria-hidden="true"><span id="readout-points">PTS —</span><span id="readout-tracks">TRK 0</span><span id="readout-yaw">X 0.00</span></p>
   </aside>
-  <p class="readout" aria-hidden="true"><span id="readout-points">PTS —</span><span id="readout-tracks">TRK 0</span><span id="readout-yaw">X 0.00</span></p>
   <p class="credit">Landscape: Summer Mountains, attributed to Qu Ding, ca. 1050 · The Met, public domain</p>
 
   <nav class="rail" id="rail" aria-label="Images"></nav>
-  <p class="count" id="count" aria-hidden="true">00 / 12</p>
+  <p class="count" id="count" aria-hidden="true">00 / 11</p>
 </main>
 <script src="signal-data.js"></script>
 <script src="signal-clock.js"></script>

@@ -113,16 +113,16 @@
 
   // ---- WebGL ----
   const uintIndex = gl.getExtension('OES_element_index_uint');
-  const vs = `attribute vec3 aPos;attribute vec4 aShade;attribute vec4 aColor;uniform float uPan,uYaw,uPitch,uScale,uAspect,uDpr,uPulse,uLift,uTime,uSpan,uSize,uTile,uMir,uSeed;varying vec4 vShade;varying vec4 vColor;varying float vDepth;varying float vRnd;
-  void main(){vec3 p=aPos;vRnd=fract(sin(dot(aPos.xy,vec2(12.9898,78.233)))*43758.5453);
+  const vs = `attribute vec3 aPos;attribute vec4 aShade;attribute vec4 aColor;uniform float uPan,uYaw,uPitch,uScale,uAspect,uDpr,uPulse,uLift,uTime,uSpan,uSize,uTile,uMir,uSeed;varying vec4 vShade;varying vec4 vColor;varying float vDepth;varying float vRnd;varying float vGl;
+  void main(){vec3 p=aPos;vGl=0.;vRnd=fract(sin(dot(aPos.xy,vec2(12.9898,78.233)))*43758.5453);
   if(aColor.w>.5&&aColor.w<1.5){p.x=mod(p.x+uTime*aShade.z+uSpan,2.*uSpan)-uSpan;p.y+=sin(p.x*2.3+aShade.w+uTime*.25)*.035;p.z+=sin(uTime*.3+aShade.w)*.03;}
   else{float drift=(1.-aShade.x)*(1.-aShade.y);p.x+=sin(uTime*.45+aPos.y*14.+aPos.x*3.)*.006*drift;p.y+=cos(uTime*.38+aPos.x*11.)*.004*drift;}
   p.x=uTile+(uMir>.5?-p.x:p.x);
   p.x-=uPan;float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);p=vec3(p.x,p.y*cp-p.z*sp,p.y*sp+p.z*cp);
   float f=3.2/(3.2-p.z);gl_Position=vec4(p.x*f*uScale/uAspect,p.y*f*uScale+uLift,-p.z*.2,1.);
-  if(uPulse>0.){float band=floor((gl_Position.y+1.)*(14.+mod(uSeed,3.)*9.));float h=fract(sin(band*12.9898+uSeed*78.233)*43758.5453);if(h>.78)gl_Position.x+=(fract(h*91.7)-.5)*.06*uPulse;}
+  if(uPulse>0.){float band=floor((gl_Position.y+1.)*(14.+mod(uSeed,3.)*9.));float h=fract(sin(band*12.9898+uSeed*78.233)*43758.5453);if(h>.78){gl_Position.x+=(fract(h*91.7)-.5)*.06*uPulse;vGl=1.;}}
   float size=aColor.w>.5?3.2+aShade.z*40.:(.7+aShade.x*1.05)*(1.-aShade.y*.2);gl_PointSize=uDpr*uSize*size*f;vShade=aShade;vColor=aColor;vDepth=p.z;}`;
-  const fs = `precision highp float;varying vec4 vShade;varying vec4 vColor;varying float vDepth;varying float vRnd;uniform float uLines,uO,uBack;
+  const fs = `precision highp float;varying vec4 vShade;varying vec4 vColor;varying float vDepth;varying float vRnd;varying float vGl;uniform float uLines,uO,uBack;
   void main(){float ink=vShade.x;float edge=smoothstep(0.,uO,vShade.z)*smoothstep(0.,uO,1.-vShade.z);if(vRnd>edge)discard;float near=clamp(.8+vDepth*.4,.45,1.);
   if(uLines>.5){gl_FragColor=vec4(.13,.2,.16,.14*near*ink*(1.-uBack*.6));return;}
   float d=distance(gl_PointCoord,vec2(.5));if(d>.5&&vColor.w<.5)discard;if(vColor.w>1.5&&d>.5)discard;
@@ -133,7 +133,8 @@
   vec3 tree=vec3(.13,.32,.17);ink3=mix(ink3,tree,smoothstep(.1,.5,vShade.y)*.9);
   vec3 col=mix(ink3,wash,(.1+(1.-ink)*.25)*(1.-vShade.y*.7));
   float a=(.2+ink*.7+vShade.y*.15)*near*(1.-.4*smoothstep(.75,1.,vShade.w));
-  if(uBack>.5){col=mix(col,vec3(.72,.75,.71),.45);a*=.42*(1.-.5*smoothstep(.35,.8,ink));}
+  if(uBack>.5){col=mix(col,vec3(.72,.75,.71),.28);a*=.62*(1.-.4*smoothstep(.35,.8,ink));}
+  if(vGl>.5){col*=.35;a=min(1.,a*1.8+.15);}
   gl_FragColor=vec4(col,a);}`;
   function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
   const prog = gl.createProgram();
@@ -259,17 +260,19 @@
     if (overlay.width !== Math.round(pr.width * dpr) || overlay.height !== Math.round(pr.height * dpr)) { overlay.width = Math.round(pr.width * dpr); overlay.height = Math.round(pr.height * dpr); }
     const c = octx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, pr.width, pr.height);
     const ox = sr.left - pr.left, oy = sr.top - pr.top, wide = w > 560;
-    c.save(); c.beginPath(); c.rect(ox, oy, w, h); c.clip();
+    // Tracking keeps to the open field, clear of the log column where there is one.
+    const logEl = document.querySelector('.log'), reachW = logEl && getComputedStyle(logEl).display !== 'none' ? Math.min(w, logEl.getBoundingClientRect().left - 36 - sr.left) : w;
+    c.save(); c.beginPath(); c.rect(ox, oy, reachW, h); c.clip();
     c.font = '8px "Courier New",monospace';
     c.strokeStyle = 'rgba(37,42,36,.25)'; c.lineWidth = .7; c.beginPath();
     for (let i = 1; i < 32; i++) { const x = ox + w * i / 32, L = i % 8 ? 4 : 9; c.moveTo(x, oy); c.lineTo(x, oy + L); c.moveTo(x, oy + h); c.lineTo(x, oy + h - L); }
     c.stroke();
 
     const onScreen = new Map();
-    for (const t of tiles) for (const q of candidates) { const cu = q.p[0] / (2 * aspect) + .5; if (cu < OVERLAP / 2 || cu > 1 - OVERLAP / 2) continue; const p = project([t.x + (t.mir ? -q.p[0] : q.p[0]), q.p[1], q.p[2]], v, w, h); if (p.x > 0 && p.x < w && p.y > 0 && p.y < h) onScreen.set(`${t.k}:${q.id}`, { sx: p.x, sy: p.y, p: q.p }); }
+    for (const t of tiles) for (const q of candidates) { const cu = q.p[0] / (2 * aspect) + .5; if (cu < OVERLAP / 2 || cu > 1 - OVERLAP / 2) continue; const p = project([t.x + (t.mir ? -q.p[0] : q.p[0]), q.p[1], q.p[2]], v, w, h); if (p.x > 0 && p.x < reachW - 160 && p.y > 0 && p.y < h) onScreen.set(`${t.k}:${q.id}`, { sx: p.x, sy: p.y, p: q.p }); }
     // The subject: the dense ink nearest the centre of the view.
     const all = [...onScreen.entries()];
-    const subject = all.filter(([, q]) => Math.abs(q.sx - w / 2) < w * .2 && q.sy > h * .12 && q.sy < h * .88);
+    const subject = all.filter(([, q]) => Math.abs(q.sx - reachW / 2) < reachW * .2 && q.sy > h * .12 && q.sy < h * .88);
     const pool = subject.length > 5 ? subject : all;
 
     for (let i = boxes.length - 1; i >= 0; i--) if (clock - boxes[i].born > boxes[i].life || !onScreen.has(boxes[i].id)) boxes.splice(i, 1);
@@ -285,8 +288,6 @@
     } }
     for (const b of boxes) {
       const q = onScreen.get(b.id), X0 = ox + q.sx - b.W * b.ax, Y0 = oy + q.sy - b.H * b.ay;
-      const age = clock - b.born, a = Math.min(1, age / 600, (b.life - age) / 800);
-      c.globalAlpha = Math.max(0, a);
       c.strokeStyle = 'rgba(20,24,20,.45)'; c.lineWidth = .5; c.strokeRect(X0, Y0, b.W, b.H);
       c.fillStyle = 'rgba(20,24,20,.55)'; c.fillRect(ox + q.sx - 1, oy + q.sy - 1, 2, 2);
       if (b.word >= 0 && wide) {
