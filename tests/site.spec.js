@@ -110,9 +110,12 @@ test('Becoming Agential field turns the landscape as a tracked point cloud', asy
   await page.goto('./studies/becoming-agential/field.html');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   await expect(page.getByRole('heading', { name: 'Becoming Agential', level: 1 })).toBeVisible();
-  await expect(page.locator('.apparatus li')).toHaveCount(6);
+  await expect(page.locator('.rail .thumb')).toHaveCount(12);
+  await page.locator('.rail .thumb').nth(1).click();
+  await expect(page.locator('#focus img')).toBeVisible();
+  await expect(page.locator('.block').first()).toBeVisible();
   await expect.poll(() => page.locator('.signal-feed').textContent()).toContain('1,0,');
-  const plate = page.locator('.plate');
+  const plate = page.locator('#stage');
   if (await page.locator('.stage.live').count()) {
     await expect(page.locator('#readout-points')).toContainText(/PTS \d/);
     const first = Number(await plate.getAttribute('data-frame'));

@@ -5,9 +5,9 @@
   const stage = document.querySelector('#stage');
   // As a backdrop the landscape is quiet: lighter, untracked, behind whatever is laid over it.
   const backdrop = stage.dataset.mode === 'backdrop';
-  const plate = stage.closest('.plate') || stage.parentElement;
+  const plate = stage.closest('.plate') || stage;
   const img = stage.querySelector('.stage-fallback');
-  const overlay = backdrop ? null : document.querySelector('.overlay');
+  const overlay = document.querySelector('.overlay');
   const octx = overlay?.getContext('2d');
   const feed = document.querySelector('.feed') || { scrollTop: 0, scrollHeight: 0 };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -316,8 +316,8 @@
     if (tick !== readTick) {
       readTick = tick;
       const deg = v.yaw * 180 / Math.PI;
-      yawText.textContent = `X ${v.pan.toFixed(2)}  YAW ${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`;
-      trkText.textContent = `TRK ${tracks.length + squares}`;
+      if (yawText) yawText.textContent = `X ${v.pan.toFixed(2)}  YAW ${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`;
+      if (trkText) trkText.textContent = `TRK ${tracks.length + squares}`;
     }
     plate.dataset.frame = String(Math.round(clock));
   }
