@@ -52,6 +52,12 @@
           const cell = document.createElement('div'); cell.className = 'cell';
           cell.innerHTML = `<span class="shot"><img src="assets/rail/${name}.jpg" alt="" loading="lazy"></span>${ch.marks ? `<span class="mark">${ch.marks[k]}</span>` : ''}`;
           cell.querySelector('img').alt = ch.alt[k] || '';
+          // A diagram read element by element: all but one element dimmed, the lit one stepping along.
+          if (ch.steps && k === 0) {
+            const st = document.createElement('span'); st.className = 'steps'; st.setAttribute('aria-hidden', 'true');
+            ch.steps.forEach(([a, b]) => { const m = document.createElement('span'); m.style.left = `${a}%`; m.style.width = `${b - a}%`; st.append(m); });
+            cell.querySelector('.shot').append(st); s.steps = st;
+          }
           row.append(cell);
         });
         fig.append(row);
@@ -64,7 +70,7 @@
     canvas.append(s); return s;
   }
   const sections = [section(data.opening), ...chapters.map(ch => section(ch.blocks, ch))];
-  let stepper = 0;
+  let stepper = 0, tick = 0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const phone = () => matchMedia('(max-width: 760px)').matches;
   const go = k => { k = Math.max(0, Math.min(sections.length - 1, k)); if (phone()) sections[k].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); else setCurrent(k); };
@@ -97,6 +103,7 @@
     if (k > 0) { const t = thumbs[k - 1]; rail.scrollTo({ top: t.offsetTop - rail.clientHeight / 2 + t.offsetHeight / 2, behavior: reduced ? 'auto' : 'smooth' }); }
     stepper = 0; sections[k]?.querySelectorAll('.cell').forEach((c, j) => c.classList.toggle('lit', j === 0));
     if (sections[k]?.stop) showStop(sections[k], 0);
+    if (sections[k]?.steps) [...sections[k].steps.children].forEach((e, j) => e.classList.toggle('lit', j === 0));
     count.textContent = k > 0 ? `${pad(k)} / ${total}  ${chapters[k - 1].label}` : `00 / ${total}`;
   }
   const ratios = new Map();
@@ -117,6 +124,7 @@
   setInterval(() => {
     const cur = sections[current]; if (!cur) return;
     if (cur.stop) { stepper = (stepper + 1) % cur.stop.frames.length; showStop(cur, stepper); return; }
+    if (cur.steps) { if (++tick % 2) return; const m = cur.steps.children; stepper = (stepper + 1) % m.length; [...m].forEach((e, j) => e.classList.toggle('lit', j === stepper)); return; }
     const cells = cur.querySelectorAll('.cell'); if (cells.length < 2) return;
     stepper = (stepper + 1) % cells.length; cells.forEach((c, j) => c.classList.toggle('lit', j === stepper));
   }, 700);
