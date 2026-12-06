@@ -11,15 +11,29 @@
     el.style.setProperty('--d', `${260 + i * 140}ms`);
     return el;
   });
+  // A picture in its grain wrapper, or a silent looping screen recording that plays while its chapter is open.
+  function media(it) {
+    const shot = document.createElement('span'); shot.className = 'shot';
+    if (it.loop) {
+      const v = document.createElement('video');
+      Object.assign(v, { src: `assets/${it.loop}.mp4`, poster: `assets/rail/${it.loop}.jpg`, muted: true, loop: true, playsInline: true, preload: 'metadata' });
+      v.setAttribute('aria-label', it.alt); v.dataset.loop = ''; shot.append(v);
+    } else { const im = new Image(); im.src = `assets/rail/${it.img.includes('.') ? it.img : it.img + '.jpg'}`; im.alt = it.alt || ''; im.loading = 'lazy'; shot.append(im); }
+    return shot;
+  }
   function section(blockList, ch) {
     const s = document.createElement('section'); s.className = 'chapter';
     const inner = document.createElement('div'); inner.className = 'inner'; s.append(inner);
     if (ch) {
       s.setAttribute('aria-label', ch.label);
       const fig = document.createElement('figure'); fig.className = 'focus'; place(fig, ch.focus);
-      if (ch.video) {
+      if (ch.stack) {
+        // Rows of pictures and silent screen-recording loops, one above another, each row kept to its share of the height.
+        fig.classList.add('stack'); fig.style.setProperty('--rows', ch.stack.length);
+        ch.stack.forEach(items => { const row = document.createElement('div'); row.className = 'row'; items.forEach(it => row.append(media(it))); fig.append(row); });
+      } else if (ch.video) {
         const v = document.createElement('video');
-        Object.assign(v, { src: ch.video.src, poster: ch.video.poster, controls: true, preload: 'none', playsInline: true }); v.setAttribute('aria-label', ch.alt[0]);
+        Object.assign(v, { src: ch.video.src, poster: ch.video.poster, controls: true, preload: 'metadata', playsInline: true }); v.dataset.main = ''; v.setAttribute('aria-label', ch.alt[0]);
         fig.append(v);
       } else if (ch.stop) {
         // Stop motion: one frame, the positions cut in turn; the programmed joint values beside it follow along.
@@ -44,12 +58,8 @@
       }
       inner.append(fig);
     }
-    // Screen recordings: silent loops set on the grid, playing only while their chapter is open.
-    (ch?.loops || []).forEach(l => {
-      const f = document.createElement('figure'); f.className = 'focus loop'; place(f, l);
-      const v = document.createElement('video'); Object.assign(v, { src: `assets/${l.src}.mp4`, poster: `assets/rail/${l.src}.jpg`, muted: true, loop: true, playsInline: true, preload: 'none' });
-      v.setAttribute('aria-label', l.alt); v.dataset.loop = ''; f.append(v); inner.append(f);
-    });
+    // A further picture set on the grid by itself.
+    (ch?.extras || []).forEach(x => { const f = document.createElement('figure'); f.className = 'focus extra'; place(f, x); f.append(media(x)); inner.append(f); });
     inner.append(...blocks(blockList));
     canvas.append(s); return s;
   }
@@ -62,7 +72,7 @@
   const thumbs = chapters.map((ch, i) => {
     const b = document.createElement('button');
     b.className = 'thumb'; b.type = 'button'; b.setAttribute('aria-label', `${pad(i + 1)}: ${ch.label}`);
-    b.innerHTML = `<span class="n" aria-hidden="true">${pad(i + 1)}</span><img src="assets/rail/${ch.video ? ch.video.thumb : ch.images[0]}.jpg" alt="">`;
+    b.innerHTML = `<span class="n" aria-hidden="true">${pad(i + 1)}</span><img src="assets/rail/${ch.video ? ch.video.thumb : ch.images[0]}.jpg" alt="" loading="lazy">`;
     b.addEventListener('click', () => { stopWalk(); go(i + 1); });
     rail.append(b); return b;
   });
@@ -77,7 +87,11 @@
     current = k;
     sections.forEach((s, j) => { s.classList.toggle('in', j === k); s.toggleAttribute('inert', !phone() && j !== k); });
     sections.forEach((s, j) => s.querySelectorAll('video[data-loop]').forEach(v => { if (j === k && !reduced) v.play().catch(() => {}); else v.pause(); }));
-    sections.forEach((s, j) => { if (j !== k) s.querySelectorAll('video:not([data-loop])').forEach(v => v.pause()); });
+    // The performance film starts by itself with its sound; where the browser refuses sound without a click, it starts muted.
+    sections.forEach((s, j) => s.querySelectorAll('video[data-main]').forEach(v => {
+      if (j !== k) { v.pause(); return; }
+      v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+    }));
     rail.classList.toggle('selecting', k > 0);
     thumbs.forEach((t, j) => { const on = j === k - 1; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
     if (k > 0) { const t = thumbs[k - 1]; rail.scrollTo({ top: t.offsetTop - rail.clientHeight / 2 + t.offsetHeight / 2, behavior: reduced ? 'auto' : 'smooth' }); }

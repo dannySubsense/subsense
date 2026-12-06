@@ -119,7 +119,7 @@
   else{float drift=(1.-aShade.x)*(1.-aShade.y);p.x+=sin(uTime*.45+aPos.y*14.+aPos.x*3.)*.006*drift;p.y+=cos(uTime*.38+aPos.x*11.)*.004*drift;}
   p.x=uTile+(uMir>.5?-p.x:p.x);
   p.x-=uPan;float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);p=vec3(p.x,p.y*cp-p.z*sp,p.y*sp+p.z*cp);
-  float f=3.2/(3.2-p.z);gl_Position=vec4(p.x*f*uScale/uAspect,p.y*f*uScale+uLift,-p.z*.2,1.);
+  float f=2.6/(2.6-p.z);gl_Position=vec4(p.x*f*uScale/uAspect,p.y*f*uScale+uLift,-p.z*.2,1.);
   // Each band tears on its own clock: now one, then another elsewhere, each jittering through a few positions.
   {float sy=gl_Position.y/gl_Position.w,zone=floor((sy+1.)*5.),cut=3.+floor(fract(sin(zone*41.7)*317.3)*38.),band=zone*97.+floor(fract((sy+1.)*5.)*cut),ph=fract(sin(band*7.13)*913.7);
    // Zones of the screen are cut into slices of different counts, so bands range from slivers to slabs.
@@ -187,8 +187,8 @@
     const scale = .78 * (1 + Math.sin(clock / 17000) * .05);
     return {
       pan: clock / 1000 * SPEED + pointer.sx * .15,
-      yaw: Math.sin(clock / 14000) * .26 + pointer.sx * .05, // a slow turn in and out, enough to read the depth
-      pitch: .05 + Math.sin(clock / 17000) * .06 + pointer.sy * .03,
+      yaw: Math.sin(clock / 14000) * .26 + Math.sin(clock / 3700) * .07 + pointer.sx * .05, // a slow turn, with a small wobble over it, so the depth reads
+      pitch: .05 + Math.sin(clock / 17000) * .06 + Math.sin(clock / 4900) * .05 + pointer.sy * .03,
       scale, lift: .02,
     };
   }
@@ -196,7 +196,7 @@
     const x0 = p[0] - v.pan, cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch);
     let x = x0 * cy + p[2] * sy, z = -x0 * sy + p[2] * cy, y = p[1];
     const y2 = y * cp - z * sp; z = y * sp + z * cp; y = y2;
-    const f = 3.2 / (3.2 - z);
+    const f = 2.6 / (2.6 - z);
     return { x: (x * f * v.scale / (w / h) * .5 + .5) * w, y: (.5 - (y * f * v.scale + v.lift) * .5) * h, z };
   }
 
