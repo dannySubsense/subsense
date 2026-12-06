@@ -102,6 +102,8 @@ test('Becoming Agential test page loads its three compositions without third-par
 });
 
 test('Becoming Agential field turns the landscape as a tracked point cloud', async ({ page }, testInfo) => {
+  // Hundreds of thousands of points render slowly in CI's software GL.
+  test.setTimeout(120000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
