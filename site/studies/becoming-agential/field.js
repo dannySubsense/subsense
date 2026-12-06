@@ -187,8 +187,8 @@
     const scale = .78 * (1 + Math.sin(clock / 17000) * .05);
     return {
       pan: clock / 1000 * SPEED + pointer.sx * .15,
-      yaw: Math.sin(clock / 9500) * .1 + pointer.sx * .05, // the slight turn in and out
-      pitch: .04 + Math.sin(clock / 13000) * .03 + pointer.sy * .03,
+      yaw: Math.sin(clock / 14000) * .26 + pointer.sx * .05, // a slow turn in and out, enough to read the depth
+      pitch: .05 + Math.sin(clock / 17000) * .06 + pointer.sy * .03,
       scale, lift: .02,
     };
   }
@@ -209,18 +209,18 @@
     for (let i = 0; i < d.data.length; i += 4) { const n = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = n < .5 ? 20 : 250; d.data[i + 3] = Math.random() < .35 ? Math.abs(n - .5) * 34 : 0; }
     x.putImageData(d, 0, 0); return fctx.createPattern(g, 'repeat');
   });
-  // Dirt is redrawn on a projector-like beat; a long vertical scratch may hold for a few beats, wandering slightly.
-  let dirt = [], beat = -1, scratch = null;
+  // Dirt is redrawn on a projector-like beat at new random places; a few long scratches run the full height, hold for seconds and wobble sideways.
+  let dirt = [], beat = -1, scratches = [];
   const rnd = (a, b) => a + Math.random() * (b - a);
-  // Wear: a tile of fine scratches and abrasion laid over everything, nudged each beat like film in a gate.
+  // Wear: a tile of abrasion and small scuffs, jumping to a new random offset each beat, never scrolling.
   const wear = (() => {
     const g = document.createElement('canvas'); g.width = g.height = 512; const x = g.getContext('2d');
-    for (let i = 0; i < 260; i++) { // fine scratches, mostly running with the film (vertical), some across
-      const vert = Math.random() < .7, X = rnd(0, 512), Y = rnd(0, 512), L = vert ? rnd(20, 220) : rnd(4, 40), t = vert ? Math.PI / 2 + rnd(-.06, .06) : rnd(0, Math.PI);
+    for (let i = 0; i < 70; i++) { // short nicks and scuffs in any direction; no runs of parallel lines
+      const X = rnd(0, 512), Y = rnd(0, 512), L = rnd(2, 14), t = rnd(0, Math.PI);
       x.strokeStyle = Math.random() < .5 ? `rgba(255,255,250,${rnd(.15, .45)})` : `rgba(16,18,16,${rnd(.08, .28)})`; x.lineWidth = rnd(.3, .8);
       x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(t) * L, Y + Math.sin(t) * L); x.stroke();
     }
-    for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(16,18,16,${rnd(.05, .3)})`; x.fillRect(rnd(0, 512), rnd(0, 512), rnd(.5, 1.6), rnd(.5, 1.6)); } // abrasion
+    for (let i = 0; i < 700; i++) { x.fillStyle = Math.random() < .4 ? `rgba(255,255,250,${rnd(.2, .5)})` : `rgba(16,18,16,${rnd(.05, .3)})`; x.fillRect(rnd(0, 512), rnd(0, 512), rnd(.5, 1.8), rnd(.5, 1.8)); } // abrasion
     return fctx.createPattern(g, 'repeat');
   })();
   function grit(w, h) {
@@ -242,19 +242,20 @@
     const c = fctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
     c.globalAlpha = backdrop ? .4 : .55; c.fillStyle = grains[Math.floor(clock / 83) % 4]; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
     const b = Math.floor(clock / 83);
-    c.save(); c.translate((b * 137) % 512 * .07 + rnd(-1, 1), (b * 211) % 512); c.globalAlpha = backdrop ? .5 : .65; c.fillStyle = wear; c.fillRect(-512, -1024, w + 1024, h + 2048); c.restore(); c.globalAlpha = 1;
+    const ow = Math.sin(b * 12.9898) * 43758.5453, oh = Math.sin(b * 78.233) * 12345.678;
+    c.save(); c.translate((ow - Math.floor(ow)) * 512, (oh - Math.floor(oh)) * 512); c.globalAlpha = backdrop ? .5 : .65; c.fillStyle = wear; c.fillRect(-512, -1024, w + 1024, h + 2048); c.restore(); c.globalAlpha = 1;
     if (b !== beat) {
       beat = b; dirt = grit(w, h);
-      if (scratch && --scratch.left <= 0) scratch = null;
-      if (!scratch && Math.random() < .04) scratch = { x: rnd(.05, .95) * w, y0: rnd(-.2, .4) * h, y1: rnd(.6, 1.2) * h, a: rnd(.25, .5), light: Math.random() < .5, left: Math.floor(rnd(3, 14)) };
-      if (scratch) scratch.x += rnd(-1.5, 1.5);
+      scratches = scratches.filter(t => --t.left > 0);
+      if (scratches.length < 3 && Math.random() < .03) scratches.push({ x: rnd(.05, .95) * w, a: rnd(.18, .4), light: Math.random() < .6, left: Math.floor(rnd(20, 90)) });
+      for (const t of scratches) { t.x += rnd(-1.2, 1.2); t.on = Math.random() < .85; }
     }
     for (const d of dirt) {
       if (d.kind === 'fleck') { c.fillStyle = d.light ? `rgba(250,250,244,${d.a})` : `rgba(16,18,16,${d.a})`; c.beginPath(); d.pts.forEach(([x, y], k) => k ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); }
       else if (d.kind === 'nick') { c.strokeStyle = `rgba(16,18,16,${d.a})`; c.lineWidth = .6; c.beginPath(); c.moveTo(d.x, d.y); c.lineTo(d.x2, d.y2); c.stroke(); }
       else { c.strokeStyle = `rgba(16,18,16,${d.a})`; c.lineWidth = .55; c.beginPath(); c.moveTo(d.x, d.y); c.quadraticCurveTo(d.cx, d.cy, d.x2, d.y2); c.stroke(); }
     }
-    if (scratch) { c.strokeStyle = scratch.light ? `rgba(252,252,246,${scratch.a + .2})` : `rgba(16,18,16,${scratch.a})`; c.lineWidth = .7; c.beginPath(); c.moveTo(scratch.x, scratch.y0); c.lineTo(scratch.x + rnd(-.8, .8), scratch.y1); c.stroke(); }
+    for (const t of scratches) if (t.on) { c.strokeStyle = t.light ? `rgba(252,252,246,${t.a + .25})` : `rgba(16,18,16,${t.a})`; c.lineWidth = .6; c.beginPath(); c.moveTo(t.x, 0); c.lineTo(t.x + rnd(-1, 1), h); c.stroke(); }
     c.strokeStyle = 'rgba(16,18,16,.55)'; c.lineWidth = .5; c.beginPath();
     for (const x of crosses) {
       if (clock > x.next) { if (x.next) { x.x = Math.min(.97, Math.max(.03, x.x + rnd(-.04, .04))); x.y = Math.min(.97, Math.max(.03, x.y + rnd(-.04, .04))); } x.next = clock + rnd(1500, 6000); }
@@ -333,17 +334,22 @@
       if (rand() < .25 && marks.length < 3) marks.push({ id, ch: JIANZI[Math.floor(rand() * JIANZI.length)], born: clock, life: 7000 + rand() * 6000, dx: 8 + rand() * 14, dy: -10 - rand() * 14 });
     } }
     for (const b of boxes) {
-      const q = onScreen.get(b.id), X0 = ox + q.sx - b.W * b.ax, Y0 = oy + q.sy - b.H * b.ay;
-      c.strokeStyle = 'rgba(20,24,20,.45)'; c.lineWidth = .5; c.strokeRect(X0, Y0, b.W, b.H);
-      c.fillStyle = 'rgba(20,24,20,.55)'; c.fillRect(ox + q.sx - 1, oy + q.sy - 1, 2, 2);
+      // Acquiring: for its first moments a box hunts — larger, twitching — then tightens onto the feature,
+      // with an occasional small twitch after.
+      const age = clock - b.born, hunt = Math.max(0, 1 - age / 900), tick = Math.floor(clock / 70);
+      const tw = hunt > 0 || (tick + b.id.length) % 47 === 0 ? 1 : 0, jr = (k) => (Math.sin((tick + k) * 12.9898 + b.W) * 43758.5453 % 1);
+      const grow = 1 + hunt * .35, jx = tw * (jr(1) * (2 + hunt * 9)), jy = tw * (jr(2) * (2 + hunt * 7));
+      const q = onScreen.get(b.id), BW = b.W * grow, BH = b.H * grow, X0 = ox + q.sx - BW * b.ax + jx, Y0 = oy + q.sy - BH * b.ay + jy;
+      c.strokeStyle = 'rgba(20,24,20,.78)'; c.lineWidth = .6; c.strokeRect(X0, Y0, BW, BH);
+      c.fillStyle = 'rgba(20,24,20,.8)'; c.fillRect(ox + q.sx - 1, oy + q.sy - 1, 2, 2);
       if (b.word >= 0 && wide) {
         // A title bar inside the box with a phrase from the project, and two quieter lines beneath.
-        c.save(); c.beginPath(); c.rect(X0, Y0, b.W, b.H); c.clip();
-        c.fillStyle = 'rgba(20,24,20,.42)'; c.fillRect(X0, Y0, b.W, 12); c.fillStyle = '#eeeee8'; c.fillText(VOCAB[b.word], X0 + 3, Y0 + 9);
+        c.save(); c.beginPath(); c.rect(X0, Y0, BW, BH); c.clip();
+        c.fillStyle = 'rgba(20,24,20,.7)'; c.fillRect(X0, Y0, BW, 12); c.fillStyle = '#eeeee8'; c.fillText(VOCAB[b.word], X0 + 3, Y0 + 9);
         c.fillStyle = 'rgba(20,24,20,.5)';
-        for (let r = 1; r < 3 && 12 + r * 11 < b.H; r++) c.fillText(VOCAB[(b.word + r) % VOCAB.length].toLowerCase(), X0 + 4 + (r % 2) * 6, Y0 + 12 + r * 11);
+        for (let r = 1; r < 3 && 12 + r * 11 < BH; r++) c.fillText(VOCAB[(b.word + r) % VOCAB.length].toLowerCase(), X0 + 4 + (r % 2) * 6, Y0 + 12 + r * 11);
         c.restore();
-      } else if (b.tag && wide) { const tw = c.measureText(b.tag).width + 6; c.fillStyle = 'rgba(20,24,20,.6)'; c.fillRect(X0, Y0 - 11, tw, 10); c.fillStyle = '#eeeee8'; c.fillText(b.tag, X0 + 3, Y0 - 3); }
+      } else if (b.tag && wide) { const tw = c.measureText(b.tag).width + 6; c.fillStyle = 'rgba(20,24,20,.85)'; c.fillRect(X0, Y0 - 11, tw, 10); c.fillStyle = '#eeeee8'; c.fillText(b.tag, X0 + 3, Y0 - 3); }
       if (b.coords && wide) { const p = q.p; c.fillStyle = 'rgba(20,24,20,.5)'; c.fillText(`${(p[0] / (2 * aspect) + .5).toFixed(2)} / ${(.5 - p[1] / 2).toFixed(2)}`, ox + q.sx + 5, oy + q.sy + 10); }
     }
     c.globalAlpha = 1;

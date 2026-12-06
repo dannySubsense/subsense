@@ -51,6 +51,13 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 .imgs:has(.cell + .cell) .cell{flex:1}
 .cell img{display:block;width:auto;max-width:100%;height:auto;max-height:62svh}
 .imgs:has(.cell + .cell) .cell img{width:100%}
+.focus.stop .shot{width:100%}
+.focus.stop img{display:block;width:100%;height:auto;max-height:52svh;object-fit:contain;object-position:left top}
+.code{font:400 11px/1.5 var(--mono);text-transform:none}
+.code-k{margin:0 0 8px;font:700 11px var(--mono)}
+.code pre{margin:0;font:inherit;white-space:pre;padding:1px 4px}
+.code-cols{color:var(--muted)}
+.code-row.lit{background:var(--ink);color:var(--paper)}
 .focus video{display:block;width:auto;max-width:100%;height:auto;max-height:62svh}
 .shot{position:relative;display:block;width:fit-content;max-width:100%}
 .imgs:has(.cell + .cell) .shot{width:100%}
@@ -88,6 +95,7 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
   .block,.focus{position:static;width:auto;animation:none}
   .block.flip{transform:none;text-align:left}
   .imgs{flex-direction:column}
+  .code{font-size:8px;overflow-x:auto;max-width:100%}
   .log,.dots,.count,.credit,.readout{display:none}
   .motion{left:40px;top:8px;position:absolute}
   .rail{top:auto;left:0;right:0;width:auto;height:110px;flex-direction:row;overflow:auto hidden;padding:10px 16px;background:var(--paper);border-top:1px solid var(--hair)}
