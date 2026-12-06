@@ -132,3 +132,13 @@ test('Becoming Agential field turns the landscape as a tracked point cloud', asy
   await expect(page.locator('body')).toHaveJSProperty('scrollWidth', testInfo.project.use.viewport.width);
   expect(errors).toEqual([]);
 });
+
+test('subsense.art/becoming-agential/ serves the Becoming Agential page with all its files', async ({ page }) => {
+  const failed = [];
+  page.on('response', r => { if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`); });
+  await page.goto('./becoming-agential/');
+  await expect(page).toHaveTitle('Becoming Agential — Reorienting Agency');
+  await expect(page.locator('.thumb')).toHaveCount(11);
+  await expect(page.locator('.chapter')).toHaveCount(12);
+  expect(failed).toEqual([]);
+});

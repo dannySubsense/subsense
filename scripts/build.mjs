@@ -61,6 +61,13 @@ for (const file of files) {
     await writeFile(resolve(output, file), html.replace(/((?:src|href)="(?![a-z]+:)[^"#?]+\.(?:js|css))"/g, `$1?v=${revision.slice(0, 8)}"`));
   } else await cp(`site/${file}`, resolve(output, file));
 }
+// subsense.art/becoming-agential/ serves the Becoming Agential page itself; its files stay where they are, found through <base>.
+{
+  const page = await readFile(resolve(output, 'studies/becoming-agential/field.html'), 'utf8');
+  await mkdir(resolve(output, 'becoming-agential'), { recursive: true });
+  await writeFile(resolve(output, 'becoming-agential/index.html'),
+    page.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="../studies/becoming-agential/">').replace(/<title>[^<]*<\/title>/, '<title>Becoming Agential — Reorienting Agency</title>'));
+}
 await writeFile(resolve(output, '.nojekyll'), '');
 await writeFile(resolve(output, 'version.json'), JSON.stringify({ revision }) + '\n');
 const bytes = (await Promise.all([...files].map(async file => (await lstat(`site/${file}`)).size))).reduce((a, b) => a + b, 0);
