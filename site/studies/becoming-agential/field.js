@@ -27,8 +27,8 @@
 
   // Regions of the source that are not landscape, e.g. an inscription panel: "u0,v0,u1,v1;…" normalised.
   const MASKS = (img.dataset.masks || '').split(';').filter(Boolean).map(r => r.split(',').map(Number));
-  const COLS = 680;
-  let aspect = 1, cloud = null, candidates = [];
+  const COLS = 1200;
+  let aspect = 1, cloud = null, candidates = [], blobs = [];
 
   function build() {
     const rows = Math.round(COLS * img.naturalHeight / img.naturalWidth);
@@ -60,7 +60,7 @@
       const tone = Math.min(1, Math.max(0, (light - lum[i]) / (light - dark)));
       const ink = Math.min(1, Math.pow(tone, 2) * 1.05 + Math.max(0, bg[i] - lum[i]) * 2.5);
       const u = x / (COLS - 1), v = y / (rows - 1);
-      if (ink < .16) { if (v > .28 && v < .9 && (x * 7 + y * 13) % 5 === 0) pale.push([u, v]); continue; }
+      if (ink < .16) { if (v > .28 && v < .9 && (x * 7 + y * 13) % 16 === 0) pale.push([u, v]); continue; }
       // Foliage: busy local texture (3x3 spread) in dark ink reads as trees.
       let mn = 1, mx = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const l = lum[i + dy * COLS + dx]; if (l < mn) mn = l; if (l > mx) mx = l; }
       const foliage = Math.min(1, Math.max(0, (mx - mn) / (light - dark) * 3 - .2)) * Math.min(1, tone * 1.6);
@@ -78,20 +78,30 @@
       shade.push(.12 + seed * .1, 0, .015 + seed * .035, seed * 6.283);
       color.push(.42, .48, .47, 1);
     }
-    // Wash: large soft points carrying the painting's own colour, like a thin watercolour layer.
-    for (let k = 0; k < landscape; k += 7) {
-      pos.push(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2] - .02);
-      shade.push(shade[k * 4], shade[k * 4 + 1], 0, 0);
-      color.push(color[k * 4], color[k * 4 + 1], color[k * 4 + 2], 2);
-    }
     // Scan strips along every fourth row.
-    for (let y = 0; y < rows; y += 4) for (let x = 1; x < COLS; x++) { const a = idx[y * COLS + x - 1], b = idx[y * COLS + x]; if (a >= 0 && b >= 0) lines.push(a, b); }
+    for (let y = 0; y < rows; y += 8) for (let x = 1; x < COLS; x++) { const a = idx[y * COLS + x - 1], b = idx[y * COLS + x]; if (a >= 0 && b >= 0) lines.push(a, b); }
     // Tracking candidates: strong, edged ink, kept spread out.
     const cand = [];
     for (let k = 0; k < landscape; k++) { const s = shade[k * 4] * (.4 + shade[k * 4 + 1]); if (s > .3) cand.push({ k, s }); }
     cand.sort((a, b) => b.s - a.s);
     candidates = [];
     for (const c2 of cand) { const p = [pos[c2.k * 3], pos[c2.k * 3 + 1], pos[c2.k * 3 + 2]]; if (candidates.every(q => Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) > .16)) candidates.push({ p, s: c2.s, id: candidates.length + 1 }); if (candidates.length > 160) break; }
+    // Blobs: dense clusters of foliage and dark ink, found on a coarse grid and merged by adjacency.
+    const GX = 96, GY = 36, cellCount = new Float32Array(GX * GY);
+    for (let k = 0; k < landscape; k++) { const w = shade[k * 4 + 1] > .3 ? 1 : shade[k * 4] > .6 ? .5 : 0; if (!w) continue; const gx = Math.min(GX - 1, Math.floor(shade[k * 4 + 2] * GX)), gy = Math.min(GY - 1, Math.floor(shade[k * 4 + 3] * GY)); cellCount[gy * GX + gx] += w; }
+    const perCell = landscape / (GX * GY), hot = cellCount.map(n => n > perCell * .8 ? 1 : 0), label = new Int32Array(GX * GY).fill(-1), groups = [];
+    for (let g = 0; g < GX * GY; g++) {
+      if (!hot[g] || label[g] >= 0) continue;
+      const stack = [g], cells = []; label[g] = groups.length;
+      while (stack.length) { const q = stack.pop(); cells.push(q); const qx = q % GX, qy = (q / GX) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = qx + dx, ny = qy + dy; if (nx < 0 || ny < 0 || nx >= GX || ny >= GY) continue; const n = ny * GX + nx; if (hot[n] && label[n] < 0 && cells.length < 7) { label[n] = groups.length; stack.push(n); } } }
+      groups.push(cells);
+    }
+    blobs = groups.filter(cells => cells.length >= 2).map((cells, b) => {
+      let u0 = 1, v0 = 1, u1 = 0, v1 = 0, mass = 0;
+      for (const q of cells) { const qx = q % GX, qy = (q / GX) | 0; u0 = Math.min(u0, qx / GX); u1 = Math.max(u1, (qx + 1) / GX); v0 = Math.min(v0, qy / GY); v1 = Math.max(v1, (qy + 1) / GY); mass += cellCount[q]; }
+      const z = ((v0 + v1) / 2 - .55) * .7 + .2;
+      return { id: b + 1, x0: (u0 - .5) * 2 * aspect, x1: (u1 - .5) * 2 * aspect, y0: (.5 - v1) * 2, y1: (.5 - v0) * 2, z, conf: Math.min(.99, .55 + mass / (perCell * cells.length) * .2), cells: cells.length, mass };
+    }).sort((a, b) => b.mass - a.mass).map((b, k) => ({ ...b, id: k + 1 }));
     cloud = { pos: new Float32Array(pos), shade: new Float32Array(shade), color: new Float32Array(color), lines: new Uint32Array(lines), count: pos.length / 3 };
     document.querySelector('#readout-points').textContent = `PTS ${cloud.count.toLocaleString('en-US')}`;
     upload();
@@ -105,7 +115,7 @@
   else{float drift=(1.-aShade.x)*(1.-aShade.y);p.x+=sin(uTime*.45+aPos.y*14.+aPos.x*3.)*.006*drift;p.y+=cos(uTime*.38+aPos.x*11.)*.004*drift;}
   p.x-=uPan;float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);p=vec3(p.x,p.y*cp-p.z*sp,p.y*sp+p.z*cp);
   p.x+=sin(aPos.y*37.+uPulse*9.)*uPulse*.008*aShade.y;float f=3.2/(3.2-p.z);gl_Position=vec4(p.x*f*uScale/uAspect,p.y*f*uScale+uLift,-p.z*.2,1.);
-  float size=aColor.w>1.5?14.:aColor.w>.5?3.2+aShade.z*40.:(.9+aShade.x*1.5)*(1.-aShade.y*.25);gl_PointSize=uDpr*uSize*size*f;vShade=aShade;vColor=aColor;vDepth=p.z;}`;
+  float size=aColor.w>.5?3.2+aShade.z*40.:(.7+aShade.x*1.05)*(1.-aShade.y*.2);gl_PointSize=uDpr*uSize*size*f;vShade=aShade;vColor=aColor;vDepth=p.z;}`;
   const fs = `precision mediump float;varying vec4 vShade;varying vec4 vColor;varying float vDepth;uniform float uLines;
   void main(){float ink=vShade.x;float near=clamp(.8+vDepth*.4,.45,1.);
   if(uLines>.5){gl_FragColor=vec4(.13,.2,.16,.14*near*ink);return;}
@@ -115,7 +125,7 @@
   if(vColor.w>.5){vec2 q=(gl_PointCoord-.5)*vec2(1.,4.);float e=length(q);if(e>.5)discard;gl_FragColor=vec4(vColor.rgb,(.5-e)*.55);return;}
   vec3 ink3=mix(vec3(.5,.53,.47),vec3(.06,.09,.07),smoothstep(.1,.7,ink));
   vec3 tree=vec3(.13,.32,.17);ink3=mix(ink3,tree,smoothstep(.1,.5,vShade.y)*.9);
-  vec3 col=mix(ink3,wash,(.18+(1.-ink)*.4)*(1.-vShade.y*.6));
+  vec3 col=mix(ink3,wash,(.1+(1.-ink)*.25)*(1.-vShade.y*.7));
   gl_FragColor=vec4(col,(.2+ink*.7+vShade.y*.15)*near);}`;
   function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
   const prog = gl.createProgram();
@@ -199,44 +209,45 @@
     for (let i = 1; i < 32; i++) { const x = ox + w * i / 32, L = i % 8 ? 4 : 9; c.moveTo(x, oy); c.lineTo(x, oy + L); c.moveTo(x, oy + h); c.lineTo(x, oy + h - L); }
     c.stroke();
 
-    const visible = [];
-    for (const q of candidates) { const p = project(q.p, v, w, h); if (p.x > 30 && p.x < w - 30 && p.y > 30 && p.y < h - 40) visible.push({ q, x: ox + p.x, y: oy + p.y, z: p.z, cx: Math.abs(p.x - w / 2) }); }
-    const epoch = Math.floor(clock / 2600);
-
-    // Cables: a few thin bundles between ink features, held for several seconds.
-    const cables = wide ? 4 : 2;
-    for (let k = 0; k < cables && visible.length > 3; k++) {
-      const a = visible[(k * 7 + Math.floor(epoch / 2) * 3) % visible.length], b = visible[(k * 13 + 5 + Math.floor(epoch / 2) * 5) % visible.length];
-      if (a === b || Math.hypot(a.x - b.x, a.y - b.y) < 80) continue;
-      for (let j = 0; j < 3; j++) {
-        const sway = Math.sin(clock * .0008 + k + j) * 10, lift = 40 + j * 6;
-        c.strokeStyle = `rgba(37,64,47,${.42 - j * .1})`; c.lineWidth = .7; c.beginPath();
-        c.moveTo(a.x, a.y + j * 1.5); c.bezierCurveTo(a.x + (b.x - a.x) * .3, a.y - lift + sway, a.x + (b.x - a.x) * .7, b.y - lift - sway, b.x, b.y + j * 1.5); c.stroke();
-      }
+    // Keypoints: fixed to features, so they travel with the landscape.
+    let keypoints = 0;
+    for (const q of candidates) {
+      const p = project(q.p, v, w, h); if (p.x < 20 || p.x > w - 20 || p.y < 20 || p.y > h - 30 || q.id % 5) continue;
+      c.strokeStyle = 'rgba(37,42,36,.5)'; c.lineWidth = .7; c.beginPath(); c.moveTo(ox + p.x - 4, oy + p.y); c.lineTo(ox + p.x + 4, oy + p.y); c.moveTo(ox + p.x, oy + p.y - 4); c.lineTo(ox + p.x, oy + p.y + 4); c.stroke();
+      keypoints++;
     }
 
-    // A handful of small squares.
-    const squares = wide ? 12 : 6;
-    for (let k = 0; k < squares && visible.length; k++) {
-      const p = visible[(k * 11 + epoch * 7) % visible.length], s = 3 + (k % 3);
-      c.strokeStyle = 'rgba(37,42,36,.6)'; c.strokeRect(p.x - s, p.y - s, s * 2, s * 2);
-      if (wide && k % 4 === 0) { c.fillStyle = 'rgba(37,42,36,.6)'; c.fillText(`${((p.x - ox) / w).toFixed(2)} / ${((p.y - oy) / h).toFixed(2)}`, p.x + s + 4, p.y + 3); }
-    }
-
-    // Three bracketed trackers on the features nearest the centre of view.
-    const tracks = [...visible].sort((a, b) => a.cx - b.cx).filter((t, i, all) => all.slice(0, i).every(o => Math.hypot(o.x - t.x, o.y - t.y) > 140)).slice(0, 3);
-    for (const t of tracks) {
-      const s = 34, hs = s / 2, L = 8;
-      c.strokeStyle = 'rgba(37,42,36,.9)'; c.lineWidth = 1; c.beginPath();
-      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const cx = t.x + sx * hs, cy = t.y + sy * hs; c.moveTo(cx, cy - sy * L); c.lineTo(cx, cy); c.lineTo(cx - sx * L, cy); }
+    // Blob tracking: each box stays locked to its cluster as the view moves; acquired on entry.
+    let shown = 0; const placed = [];
+    for (const b of blobs) {
+      const corners = [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].map(([x, y]) => project([x, y, b.z], v, w, h));
+      let x0 = Math.min(...corners.map(p => p.x)), x1 = Math.max(...corners.map(p => p.x)), y0 = Math.min(...corners.map(p => p.y)), y1 = Math.max(...corners.map(p => p.y));
+      if (x1 < 0 || x0 > w || x1 - x0 < 10) { b.seen = 0; continue; }
+      const inside = Math.max(0, Math.min(1, Math.min(x0, w - x1) / 40 + 1));
+      if (x0 < 0 || x1 > w) { b.seen = 0; continue; } // only fully visible clusters are tracked
+      if (shown >= (wide ? 11 : 5)) continue;
+      if (placed.some(r => x0 < r[2] + 24 && x1 > r[0] - 24 && y0 < r[3] + 24 && y1 > r[1] - 24)) { b.seen = 0; continue; }
+      placed.push([x0, y0, x1, y1]); shown++;
+      b.seen = b.seen || clock;
+      const age = clock - b.seen, acquire = Math.min(1, age / 450), grow = 1 + (1 - acquire) * .5;
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hw = (x1 - x0) / 2 * grow + 3, hh = (y1 - y0) / 2 * grow + 3;
+      const X0 = ox + cx - hw, Y0 = oy + cy - hh, W = hw * 2, H = hh * 2, L = Math.min(10, W / 4, H / 4);
+      c.globalAlpha = inside * (acquire < 1 ? .5 + acquire * .5 : 1);
+      c.strokeStyle = 'rgba(37,42,36,.22)'; c.lineWidth = .6; c.strokeRect(X0, Y0, W, H);
+      c.strokeStyle = 'rgba(37,42,36,.9)'; c.lineWidth = 1.1; c.beginPath();
+      for (const [sx, sy] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const px2 = X0 + sx * W, py2 = Y0 + sy * H, dx = sx ? -1 : 1, dy = sy ? -1 : 1; c.moveTo(px2, py2 + dy * L); c.lineTo(px2, py2); c.lineTo(px2 + dx * L, py2); }
       c.stroke();
-      c.fillStyle = 'rgba(37,42,36,.9)'; c.fillRect(t.x - 1.5, t.y - 1.5, 3, 3);
+      c.strokeStyle = 'rgba(37,42,36,.7)'; c.lineWidth = .7; c.beginPath(); c.moveTo(ox + cx - 3, oy + cy); c.lineTo(ox + cx + 3, oy + cy); c.moveTo(ox + cx, oy + cy - 3); c.lineTo(ox + cx, oy + cy + 3); c.stroke();
+      if (pulse > .6 && (b.id + Math.round(clock / 1000)) % 4 === 0) { c.fillStyle = 'rgba(37,64,47,.08)'; c.fillRect(X0, Y0, W, H); }
       if (wide) {
-        const tag = `T-${String(t.q.id).padStart(3, '0')}  ${((t.x - ox) / w).toFixed(2)} / ${((t.y - oy) / h).toFixed(2)}`;
-        c.fillStyle = 'rgba(37,42,36,.88)'; c.fillRect(t.x - hs, t.y - hs - 14, c.measureText(tag).width + 8, 12);
-        c.fillStyle = '#eeeee8'; c.fillText(tag, t.x - hs + 4, t.y - hs - 5);
+        const tag = acquire < 1 ? `ACQ ${String(b.id).padStart(3, '0')}` : `BLOB ${String(b.id).padStart(3, '0')}  ${b.conf.toFixed(2)}`;
+        c.fillStyle = 'rgba(37,42,36,.88)'; c.fillRect(X0, Y0 - 13, c.measureText(tag).width + 8, 12);
+        c.fillStyle = '#eeeee8'; c.fillText(tag, X0 + 4, Y0 - 4);
+        c.fillStyle = 'rgba(37,42,36,.55)'; c.fillText(`${(cx / w).toFixed(3)} ${(cy / h).toFixed(3)}`, X0, Y0 + H + 10);
       }
+      c.globalAlpha = 1;
     }
+    const tracks = { length: shown }, squares = keypoints;
     c.restore();
 
     const tick = Math.floor(clock / 250);
