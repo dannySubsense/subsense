@@ -7,7 +7,7 @@
   const data = await (await fetch('narrative.json')).json();
   const chapters = data.chapters, total = String(chapters.length).padStart(2, '0');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let current = -1, busy = false;
+  let current = null, busy = false; // null until the opening is first set
 
   const thumbs = chapters.map((ch, i) => {
     const b = document.createElement('button');
@@ -66,11 +66,11 @@
     e.preventDefault();
     const now = performance.now(); if (now < wheelLock || Math.abs(e.deltaY) < 8) return;
     wheelLock = now + 700;
-    go(Math.max(-1, Math.min(chapters.length - 1, current + (e.deltaY > 0 ? 1 : -1))));
+    go(Math.max(-1, Math.min(chapters.length - 1, (current ?? -1) + (e.deltaY > 0 ? 1 : -1))));
   }, { passive: false });
   addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); go(Math.min(chapters.length - 1, current + 1)); }
-    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(Math.max(-1, current - 1)); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); go(Math.min(chapters.length - 1, (current ?? -1) + 1)); }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(Math.max(-1, (current ?? -1) - 1)); }
     if (e.key === 'Escape') go(-1);
   });
 
