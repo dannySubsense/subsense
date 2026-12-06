@@ -200,7 +200,7 @@
     return { x: (x * f * v.scale / (w / h) * .5 + .5) * w, y: (.5 - (y * f * v.scale + v.lift) * .5) * h, z };
   }
 
-  // ---- Film surface: moving grain, and a little dust and hair that drift across it ----
+  // ---- Film surface: grain, and dirt as on a projected print: scratches, grit and hairs that flash for a frame or two ----
   const film = document.createElement('canvas'); film.className = 'film'; film.setAttribute('aria-hidden', 'true');
   film.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
   const fctx = film.getContext('2d');
@@ -209,24 +209,61 @@
     for (let i = 0; i < d.data.length; i += 4) { const n = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = n < .5 ? 20 : 250; d.data[i + 3] = Math.random() < .35 ? Math.abs(n - .5) * 34 : 0; }
     x.putImageData(d, 0, 0); return fctx.createPattern(g, 'repeat');
   });
-  const motes = [];
-  const mote = () => { const hair = Math.random() < .28; return { x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .00002, vy: (Math.random() - .3) * .000015, r: hair ? 0 : .8 + Math.random() * 2.2, len: hair ? 18 + Math.random() * 60 : 0, bend: (Math.random() - .5) * 30, rot: Math.random() * Math.PI, a: .35 + Math.random() * .45, born: clock, life: 3000 + Math.random() * 9000 }; };
-  for (let i = 0; i < 48; i++) motes.push(mote());
+  // Dirt is redrawn on a projector-like beat; a long vertical scratch may hold for a few beats, wandering slightly.
+  let dirt = [], beat = -1, scratch = null;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  // Wear: a tile of fine scratches and abrasion laid over everything, nudged each beat like film in a gate.
+  const wear = (() => {
+    const g = document.createElement('canvas'); g.width = g.height = 512; const x = g.getContext('2d');
+    for (let i = 0; i < 260; i++) { // fine scratches, mostly running with the film (vertical), some across
+      const vert = Math.random() < .7, X = rnd(0, 512), Y = rnd(0, 512), L = vert ? rnd(20, 220) : rnd(4, 40), t = vert ? Math.PI / 2 + rnd(-.06, .06) : rnd(0, Math.PI);
+      x.strokeStyle = Math.random() < .5 ? `rgba(255,255,250,${rnd(.15, .45)})` : `rgba(16,18,16,${rnd(.08, .28)})`; x.lineWidth = rnd(.3, .8);
+      x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(t) * L, Y + Math.sin(t) * L); x.stroke();
+    }
+    for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(16,18,16,${rnd(.05, .3)})`; x.fillRect(rnd(0, 512), rnd(0, 512), rnd(.5, 1.6), rnd(.5, 1.6)); } // abrasion
+    return fctx.createPattern(g, 'repeat');
+  })();
+  function grit(w, h) {
+    const out = [], n = Math.random() < .3 ? 0 : Math.floor(rnd(2, 9));
+    for (let i = 0; i < n; i++) { // an irregular fleck: a few joined points, not a round dot
+      const x = rnd(0, w), y = rnd(0, h), r = rnd(.6, 3.2), pts = [];
+      for (let k = 0; k < 6; k++) { const t = k / 6 * Math.PI * 2; pts.push([x + Math.cos(t) * r * rnd(.4, 1.4), y + Math.sin(t) * r * rnd(.4, 1.4)]); }
+      out.push({ kind: 'fleck', pts, a: rnd(.35, .8), light: Math.random() < .3 });
+    }
+    if (Math.random() < .35) { const x = rnd(0, w), y = rnd(0, h), L = rnd(8, 26), t = rnd(0, Math.PI); out.push({ kind: 'nick', x, y, x2: x + Math.cos(t) * L, y2: y + Math.sin(t) * L, a: rnd(.3, .6) }); }
+    if (Math.random() < .12) { const x = rnd(0, w), y = rnd(0, h), L = rnd(30, 90), t = rnd(0, Math.PI * 2), b = rnd(-25, 25); out.push({ kind: 'hair', x, y, cx: x + Math.cos(t) * L / 2 + b, cy: y + Math.sin(t) * L / 2 - b, x2: x + Math.cos(t) * L, y2: y + Math.sin(t) * L, a: rnd(.4, .7) }); }
+    return out;
+  }
+  // Hairline crosshairs: small registration marks that hold their place and step now and then.
+  const crosses = Array.from({ length: 7 }, () => ({ x: Math.random(), y: Math.random(), s: rnd(4, 9), next: 0 }));
   function drawFilm(w, h, dt) {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     if (film.width !== Math.round(w * dpr) || film.height !== Math.round(h * dpr)) { film.width = Math.round(w * dpr); film.height = Math.round(h * dpr); }
     const c = fctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
     c.globalAlpha = backdrop ? .4 : .55; c.fillStyle = grains[Math.floor(clock / 83) % 4]; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
-    for (let i = 0; i < motes.length; i++) {
-      const m = motes[i]; m.x += m.vx * dt; m.y += m.vy * dt;
-      const age = clock - m.born; if (age > m.life || m.x < -.05 || m.x > 1.05 || m.y < -.05 || m.y > 1.05) { motes[i] = mote(); continue; }
-      const a = m.a * Math.min(1, age / 500, (m.life - age) / 700) * (.75 + .25 * Math.sin(clock / 70 + i));
-      const X = m.x * w, Y = m.y * h;
-      c.strokeStyle = c.fillStyle = `rgba(18,20,18,${a.toFixed(3)})`;
-      if (m.len) { c.lineWidth = .5; c.beginPath(); c.moveTo(X, Y); c.quadraticCurveTo(X + Math.cos(m.rot) * m.len / 2 + m.bend, Y + Math.sin(m.rot) * m.len / 2 - m.bend, X + Math.cos(m.rot) * m.len, Y + Math.sin(m.rot) * m.len); c.stroke(); }
-      else { c.beginPath(); c.arc(X, Y, m.r, 0, Math.PI * 2); c.fill(); }
+    const b = Math.floor(clock / 83);
+    c.save(); c.translate((b * 137) % 512 * .07 + rnd(-1, 1), (b * 211) % 512); c.globalAlpha = backdrop ? .5 : .65; c.fillStyle = wear; c.fillRect(-512, -1024, w + 1024, h + 2048); c.restore(); c.globalAlpha = 1;
+    if (b !== beat) {
+      beat = b; dirt = grit(w, h);
+      if (scratch && --scratch.left <= 0) scratch = null;
+      if (!scratch && Math.random() < .04) scratch = { x: rnd(.05, .95) * w, y0: rnd(-.2, .4) * h, y1: rnd(.6, 1.2) * h, a: rnd(.25, .5), light: Math.random() < .5, left: Math.floor(rnd(3, 14)) };
+      if (scratch) scratch.x += rnd(-1.5, 1.5);
     }
+    for (const d of dirt) {
+      if (d.kind === 'fleck') { c.fillStyle = d.light ? `rgba(250,250,244,${d.a})` : `rgba(16,18,16,${d.a})`; c.beginPath(); d.pts.forEach(([x, y], k) => k ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); }
+      else if (d.kind === 'nick') { c.strokeStyle = `rgba(16,18,16,${d.a})`; c.lineWidth = .6; c.beginPath(); c.moveTo(d.x, d.y); c.lineTo(d.x2, d.y2); c.stroke(); }
+      else { c.strokeStyle = `rgba(16,18,16,${d.a})`; c.lineWidth = .55; c.beginPath(); c.moveTo(d.x, d.y); c.quadraticCurveTo(d.cx, d.cy, d.x2, d.y2); c.stroke(); }
+    }
+    if (scratch) { c.strokeStyle = scratch.light ? `rgba(252,252,246,${scratch.a + .2})` : `rgba(16,18,16,${scratch.a})`; c.lineWidth = .7; c.beginPath(); c.moveTo(scratch.x, scratch.y0); c.lineTo(scratch.x + rnd(-.8, .8), scratch.y1); c.stroke(); }
+    c.strokeStyle = 'rgba(16,18,16,.55)'; c.lineWidth = .5; c.beginPath();
+    for (const x of crosses) {
+      if (clock > x.next) { if (x.next) { x.x = Math.min(.97, Math.max(.03, x.x + rnd(-.04, .04))); x.y = Math.min(.97, Math.max(.03, x.y + rnd(-.04, .04))); } x.next = clock + rnd(1500, 6000); }
+      const X = Math.round(x.x * w) + .5, Y = Math.round(x.y * h) + .5;
+      c.moveTo(X - x.s, Y); c.lineTo(X + x.s, Y); c.moveTo(X, Y - x.s); c.lineTo(X, Y + x.s);
+    }
+    c.stroke();
   }
+
 
   const yawText = document.querySelector('#readout-yaw'), trkText = document.querySelector('#readout-tracks');
   let readTick = -1;
