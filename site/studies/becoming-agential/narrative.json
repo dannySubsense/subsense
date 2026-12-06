@@ -447,6 +447,32 @@
           "kind": "prose",
           "text": "Plant signals control the robotic arm across a local wifi network, in real-time communication."
         }
+      ],
+      "steps": [
+        [
+          0,
+          19
+        ],
+        [
+          19,
+          34
+        ],
+        [
+          34,
+          50
+        ],
+        [
+          50,
+          69
+        ],
+        [
+          69,
+          83
+        ],
+        [
+          83,
+          100
+        ]
       ]
     },
     {
@@ -464,7 +490,7 @@
       "focus": {
         "c": 5,
         "s": 8,
-        "t": "4%"
+        "t": "2%"
       },
       "blocks": [
         {
@@ -489,19 +515,14 @@
           "text": "MIDI → TOUCHDESIGNER\nMIDI IN, SIGNAL PROCESSING"
         }
       ],
-      "stack": [
-        [
-          {
-            "img": "signal-diagram",
-            "alt": "Signal collection: the plant's biodata device, MIDI, signal processing into TouchDesigner"
-          }
-        ],
-        [
-          {
-            "loop": "signal-midi",
-            "alt": "Screen recording: the plant's MIDI arriving in TouchDesigner"
-          }
-        ]
+      "extras": [
+        {
+          "loop": "signal-midi",
+          "c": 7,
+          "s": 6,
+          "t": "52%",
+          "alt": "Screen recording: the plant's MIDI arriving in TouchDesigner"
+        }
       ]
     },
     {
