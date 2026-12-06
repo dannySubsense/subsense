@@ -13,7 +13,7 @@ for (const [width, height] of sizes) {
   await page.goto(base); await page.waitForSelector('body[data-ready="true"]', { state: 'attached' });
   const count = await page.locator('.chapter').count();
   for (let k = 0; k < count; k++) {
-    await page.locator('.thumb').nth(k).click();
+    if (k) await page.locator('.thumb').nth(k - 1).click(); else await page.keyboard.press('Home');
     await page.waitForTimeout(300);
     // Wait for pictures in this chapter to have their real size (a video's poster sizes it until a frame arrives).
     await page.waitForFunction(() => [...document.querySelectorAll('.chapter.in img')].every(i => i.complete && i.naturalWidth), null, { timeout: 8000 }).catch(() => {});
