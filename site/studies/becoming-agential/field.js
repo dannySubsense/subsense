@@ -118,8 +118,8 @@
   p.x-=uPan;float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);p=vec3(p.x,p.y*cp-p.z*sp,p.y*sp+p.z*cp);
   p.x+=sin(aPos.y*37.+uPulse*9.)*uPulse*.008*aShade.y;float f=3.2/(3.2-p.z);gl_Position=vec4(p.x*f*uScale/uAspect,p.y*f*uScale+uLift,-p.z*.2,1.);
   float size=aColor.w>.5?3.2+aShade.z*40.:(.7+aShade.x*1.05)*(1.-aShade.y*.2);gl_PointSize=uDpr*uSize*size*f;vShade=aShade;vColor=aColor;vDepth=p.z;}`;
-  const fs = `precision mediump float;varying vec4 vShade;varying vec4 vColor;varying float vDepth;uniform float uLines;
-  void main(){float ink=vShade.x;float near=clamp(.8+vDepth*.4,.45,1.);
+  const fs = `precision mediump float;varying vec4 vShade;varying vec4 vColor;varying float vDepth;uniform float uLines,uO;
+  void main(){float ink=vShade.x;float near=clamp(.8+vDepth*.4,.45,1.)*smoothstep(0.,uO,vShade.z)*smoothstep(0.,uO,1.-vShade.z);
   if(uLines>.5){gl_FragColor=vec4(.13,.2,.16,.14*near*ink);return;}
   float d=distance(gl_PointCoord,vec2(.5));if(d>.5&&vColor.w<.5)discard;if(vColor.w>1.5&&d>.5)discard;
   vec3 src=vColor.rgb;float g=dot(src,vec3(.3,.59,.11));vec3 wash=clamp(mix(vec3(g),src,3.)*1.45,0.,1.);
@@ -133,7 +133,7 @@
   const prog = gl.createProgram();
   gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog);
   const U = name => gl.getUniformLocation(prog, name);
-  const u = Object.fromEntries(['Pan', 'Yaw', 'Pitch', 'Scale', 'Aspect', 'Dpr', 'Pulse', 'Lines', 'Lift', 'Time', 'Span', 'Size', 'Tile', 'Mir'].map(n => [n, U('u' + n)]));
+  const u = Object.fromEntries(['Pan', 'Yaw', 'Pitch', 'Scale', 'Aspect', 'Dpr', 'Pulse', 'Lines', 'Lift', 'Time', 'Span', 'Size', 'Tile', 'Mir', 'O'].map(n => [n, U('u' + n)]));
   const posBuf = gl.createBuffer(), shadeBuf = gl.createBuffer(), colorBuf = gl.createBuffer(), lineBuf = gl.createBuffer();
   function upload() {
     gl.bindBuffer(gl.ARRAY_BUFFER, posBuf); gl.bufferData(gl.ARRAY_BUFFER, cloud.pos, gl.STATIC_DRAW);
@@ -156,9 +156,9 @@
   window.addEventListener('signal-burst', () => { pulse = 1; feed.scrollTop = feed.scrollHeight; });
   feed.scrollTop = feed.scrollHeight;
 
-  // The scroll repeats without a seam: every other copy is mirrored, so each join meets itself.
-  const SPEED = .04; // world units per second
-  const tileOf = k => ({ x: k * 2 * aspect, mir: k % 2 !== 0 });
+  // The scroll repeats without end: each copy overlaps the next, its end dissolving into its beginning.
+  const SPEED = .04, OVERLAP = .14; // world units per second; share of the scroll's width that cross-fades
+  const tileOf = k => ({ x: k * 2 * aspect * (1 - OVERLAP), mir: false });
   function view(w, h) {
     const scale = .78 * (1 + Math.sin(clock / 17000) * .05);
     return {
@@ -189,8 +189,8 @@
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     const v = view(w, h);
-    gl.uniform1f(u.Pan, v.pan); gl.uniform1f(u.Yaw, v.yaw); gl.uniform1f(u.Pitch, v.pitch); gl.uniform1f(u.Scale, v.scale); gl.uniform1f(u.Aspect, w / h); gl.uniform1f(u.Dpr, dpr); gl.uniform1f(u.Pulse, pulse); gl.uniform1f(u.Lift, v.lift); gl.uniform1f(u.Time, clock / 1000); gl.uniform1f(u.Span, aspect); gl.uniform1f(u.Size, Math.max(1, h / 700));
-    const reach = (w / h) / v.scale * 1.5 + aspect, k0 = Math.round((v.pan - reach) / (2 * aspect)), k1 = Math.round((v.pan + reach) / (2 * aspect)), tiles = [];
+    gl.uniform1f(u.Pan, v.pan); gl.uniform1f(u.Yaw, v.yaw); gl.uniform1f(u.Pitch, v.pitch); gl.uniform1f(u.Scale, v.scale); gl.uniform1f(u.Aspect, w / h); gl.uniform1f(u.Dpr, dpr); gl.uniform1f(u.Pulse, pulse); gl.uniform1f(u.Lift, v.lift); gl.uniform1f(u.Time, clock / 1000); gl.uniform1f(u.Span, aspect); gl.uniform1f(u.Size, Math.max(1, h / 700)); gl.uniform1f(u.O, OVERLAP);
+    const step = 2 * aspect * (1 - OVERLAP), reach = (w / h) / v.scale * 1.5 + aspect, k0 = Math.round((v.pan - reach) / step), k1 = Math.round((v.pan + reach) / step), tiles = [];
     for (let k = k0; k <= k1; k++) {
       const t = tileOf(k); tiles.push({ k, ...t });
       gl.uniform1f(u.Tile, t.x); gl.uniform1f(u.Mir, t.mir ? 1 : 0);
@@ -200,8 +200,8 @@
     drawTracking(v, w, h, tiles);
   }
 
-  // As in the reference: hairline boxes of many sizes cluster on the subject in view, with one
-  // large box around it. Boxes ride with their features, then vanish and new ones appear.
+  // As in the reference: hairline boxes of many sizes cluster on the subject in view.
+  // Boxes ride with their features, then vanish and new ones appear.
   const boxes = [];
   let seed = 7;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -217,7 +217,7 @@
     c.stroke();
 
     const onScreen = new Map();
-    for (const t of tiles) for (const q of candidates) { const p = project([t.x + (t.mir ? -q.p[0] : q.p[0]), q.p[1], q.p[2]], v, w, h); if (p.x > 0 && p.x < w && p.y > 0 && p.y < h) onScreen.set(`${t.k}:${q.id}`, { sx: p.x, sy: p.y }); }
+    for (const t of tiles) for (const q of candidates) { const cu = q.p[0] / (2 * aspect) + .5; if (cu < OVERLAP || cu > 1 - OVERLAP) continue; const p = project([t.x + (t.mir ? -q.p[0] : q.p[0]), q.p[1], q.p[2]], v, w, h); if (p.x > 0 && p.x < w && p.y > 0 && p.y < h) onScreen.set(`${t.k}:${q.id}`, { sx: p.x, sy: p.y }); }
     // The subject: the dense ink nearest the centre of the view.
     const all = [...onScreen.entries()];
     const subject = all.filter(([, q]) => Math.abs(q.sx - w / 2) < w * .2 && q.sy > h * .12 && q.sy < h * .88);
@@ -229,23 +229,16 @@
       if (rand() > .35) break; // appear a few at a time
       const [id] = rand() < .8 ? pool[Math.floor(rand() * pool.length)] : all[Math.floor(rand() * all.length)];
       const W = 22 + Math.pow(rand(), 1.6) * 150, H = W * (.55 + rand() * .9);
-      boxes.push({ id, W, H, ax: rand(), ay: rand(), born: clock, life: 500 + rand() * 2600, tag: rand() < .3 ? (.6 + rand() * .39).toFixed(2) : null });
+      boxes.push({ id, W, H, ax: rand(), ay: rand(), born: clock, life: 500 + rand() * 2600, tag: rand() < .6 ? `T-${String(100 + Math.floor(rand() * 900))}  ${(.6 + rand() * .39).toFixed(2)}` : null });
     }
     const line = (x, y, W, H) => {
-      c.strokeStyle = 'rgba(238,238,232,.8)'; c.lineWidth = 2.2; c.strokeRect(x, y, W, H);
-      c.strokeStyle = 'rgba(20,24,20,.85)'; c.lineWidth = .8; c.strokeRect(x, y, W, H);
+      c.strokeStyle = 'rgba(20,24,20,.8)'; c.lineWidth = .5; c.strokeRect(x, y, W, H);
     };
     for (const b of boxes) {
       const q = onScreen.get(b.id), X0 = ox + q.sx - b.W * b.ax, Y0 = oy + q.sy - b.H * b.ay;
       line(X0, Y0, b.W, b.H);
       c.fillStyle = 'rgba(20,24,20,.9)'; c.fillRect(ox + q.sx - 1.5, oy + q.sy - 1.5, 3, 3);
-      if (b.tag && wide) { c.fillStyle = 'rgba(20,24,20,.85)'; c.fillText(b.tag, X0 + 2, Y0 - 3); }
-    }
-    if (subject.length > 5) {
-      const xs = subject.map(([, q]) => q.sx), ys = subject.map(([, q]) => q.sy);
-      const X0 = ox + Math.max(4, Math.min(...xs) - 14), Y0 = oy + Math.max(4, Math.min(...ys) - 14), X1 = ox + Math.min(w - 4, Math.max(...xs) + 14), Y1 = oy + Math.min(h - 4, Math.max(...ys) + 14);
-      line(X0, Y0, X1 - X0, Y1 - Y0);
-      if (wide) { c.fillStyle = 'rgba(20,24,20,.85)'; c.fillText(`SUBJ ${String(subject.length).padStart(3, '0')}  ${((X0 + X1) / 2 / w).toFixed(3)} ${((Y0 + Y1) / 2 / h).toFixed(3)}`, X0 + 2, Y0 - 3); }
+      if (b.tag && wide) { const tw = c.measureText(b.tag).width + 6; c.fillStyle = 'rgba(20,24,20,.88)'; c.fillRect(X0, Y0 - 11, tw, 10); c.fillStyle = '#eeeee8'; c.fillText(b.tag, X0 + 3, Y0 - 3); }
     }
     const tracks = { length: boxes.length }, squares = 0;
     c.restore();
