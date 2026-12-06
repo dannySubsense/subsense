@@ -54,7 +54,7 @@
   let current = -1;
   function setCurrent(k) {
     if (k === current) return;
-    // The chapter being left: its text goes at once, its picture slides right, off the frame.
+    // The chapter being left: its text goes at once, its picture slides left, off the frame.
     const prev = sections[current];
     if (prev && !phone() && !reduced) { prev.classList.add('out'); clearTimeout(prev._out); prev._out = setTimeout(() => prev.classList.remove('out'), 520); }
     current = k;

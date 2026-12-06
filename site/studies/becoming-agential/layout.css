@@ -45,19 +45,19 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 .chapter.out{visibility:visible}
 .chapter.out .block{visibility:hidden;transition:none}
 .chapter.out .focus{animation:slide-off .5s cubic-bezier(.55,0,.85,.25) forwards}
-@keyframes slide-off{to{transform:translateX(130vw)}}
+@keyframes slide-off{to{transform:translateX(-130vw)}}
 .imgs{display:flex;gap:8px}
 .cell{position:relative;flex:0 1 auto;min-width:0;max-width:100%}
 .imgs:has(.cell + .cell) .cell{flex:1}
 .cell img{display:block;width:auto;max-width:100%;height:auto;max-height:62svh}
 .imgs:has(.cell + .cell) .cell img{width:100%}
-.focus video{display:block;width:100%;height:auto;max-height:62svh}
+.focus video{display:block;width:auto;max-width:100%;height:auto;max-height:62svh}
 .shot{position:relative;display:block;width:fit-content;max-width:100%}
 .imgs:has(.cell + .cell) .shot{width:100%}
 .shot::after{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;opacity:.5;pointer-events:none}
 .mark{display:block;margin-top:10px;font:700 13px/1.3 var(--sans);letter-spacing:.01em;text-transform:uppercase;background:none}
 .imgs:has(.cell + .cell) .cell:not(.lit) .shot{opacity:.4}
-.focus video{background:#000;filter:grayscale(1) contrast(1.25)}
+
 
 /* The position messages run the full height, in their own column beside the rail. */
 .log{position:fixed;top:0;bottom:0;right:calc(var(--rail) + 50px + 28px);width:var(--log);z-index:1;display:flex;flex-direction:column;padding:22px 0 28px}
