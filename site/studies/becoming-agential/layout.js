@@ -1,5 +1,5 @@
-// The narrative as a scroll: one chapter per screen, in order, read top to bottom. The rail on the right
-// is the index — it shows where the reader is and jumps to any chapter. Content lives in narrative.json.
+// The narrative one chapter at a time, in order, changing in place. Wheel, arrow keys, the rail and the
+// walkthrough move through it; on a phone the chapters stack and scroll. The rail is the index. Content lives in narrative.json.
 (async () => {
   const canvas = document.querySelector('#canvas'), rail = document.querySelector('#rail'), count = document.querySelector('#count');
   const data = await (await fetch('narrative.json')).json();
@@ -25,7 +25,7 @@
         const row = document.createElement('div'); row.className = 'imgs';
         ch.images.forEach((name, k) => {
           const cell = document.createElement('div'); cell.className = 'cell';
-          cell.innerHTML = `<img src="assets/rail/${name}.jpg" alt="" loading="lazy">${ch.marks ? `<span class="mark">${ch.marks[k]}</span>` : ''}`;
+          cell.innerHTML = `<span class="shot"><img src="assets/rail/${name}.jpg" alt="" loading="lazy"></span>${ch.marks ? `<span class="mark">${ch.marks[k]}</span>` : ''}`;
           cell.querySelector('img').alt = ch.alt[k] || '';
           row.append(cell);
         });
@@ -39,7 +39,8 @@
   const sections = [section(data.opening), ...chapters.map(ch => section(ch.blocks, ch))];
   let stepper = 0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const go = k => sections[k].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  const phone = () => matchMedia('(max-width: 760px)').matches;
+  const go = k => { k = Math.max(0, Math.min(sections.length - 1, k)); if (phone()) sections[k].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); else setCurrent(k); };
 
   const thumbs = chapters.map((ch, i) => {
     const b = document.createElement('button');
@@ -49,11 +50,15 @@
     rail.append(b); return b;
   });
 
-  // The chapter filling most of the screen is the current one: its text sets in, the rail follows.
+  // The current chapter is shown; the rail follows. On a phone, the chapter filling most of the screen is current.
   let current = -1;
   function setCurrent(k) {
-    if (k === current) return; current = k;
-    sections.forEach((s, j) => s.classList.toggle('in', j === k));
+    if (k === current) return;
+    // The chapter being left: its text goes at once, its picture slides right, off the frame.
+    const prev = sections[current];
+    if (prev && !phone() && !reduced) { prev.classList.add('out'); clearTimeout(prev._out); prev._out = setTimeout(() => prev.classList.remove('out'), 520); }
+    current = k;
+    sections.forEach((s, j) => { s.classList.toggle('in', j === k); s.toggleAttribute('inert', !phone() && j !== k); });
     rail.classList.toggle('selecting', k > 0);
     thumbs.forEach((t, j) => { const on = j === k - 1; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
     if (k > 0) { const t = thumbs[k - 1]; rail.scrollTo({ top: t.offsetTop - rail.clientHeight / 2 + t.offsetHeight / 2, behavior: reduced ? 'auto' : 'smooth' }); }
@@ -62,6 +67,7 @@
   }
   const ratios = new Map();
   const io = new IntersectionObserver(entries => {
+    if (!phone()) return;
     entries.forEach(e => ratios.set(e.target, e.intersectionRatio));
     let best = 0, bestR = -1; sections.forEach((s, j) => { const r = ratios.get(s) || 0; if (r > bestR) { bestR = r; best = j; } });
     setCurrent(best);
@@ -83,9 +89,18 @@
   function setWalk(on) { walking = on; walk.setAttribute('aria-pressed', String(on)); walk.textContent = on ? 'Walkthrough ■ stop' : 'Walkthrough ▶ play'; schedule(); }
   function stopWalk() { if (walking) setWalk(false); }
   walk.addEventListener('click', () => setWalk(!walking));
-  addEventListener('wheel', stopWalk, { passive: true });
+  let wheelLock = 0;
+  addEventListener('wheel', e => {
+    stopWalk(); if (phone() || Math.abs(e.deltaY) < 6) return;
+    const now = performance.now(); if (now < wheelLock) return; wheelLock = now + 650;
+    go(current + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
   addEventListener('touchstart', stopWalk, { passive: true });
-  addEventListener('keydown', e => { if (e.target !== walk) stopWalk(); });
+  addEventListener('keydown', e => {
+    if (e.target === walk) return; stopWalk(); if (phone()) return;
+    const step = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
+    if (step) { e.preventDefault(); go(current + step); } else if (e.key === 'Home') go(0); else if (e.key === 'End') go(sections.length - 1);
+  });
   setCurrent(0); setWalk(walking);
   document.body.dataset.ready = 'true';
 })();
