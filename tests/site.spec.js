@@ -110,9 +110,9 @@ test('Becoming Agential field turns the landscape as a tracked point cloud', asy
   await page.goto('./studies/becoming-agential/field.html');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   await expect(page.getByRole('heading', { name: 'Becoming Agential', level: 1 })).toBeVisible();
-  await expect(page.locator('.rail .thumb')).toHaveCount(11);
+  await expect(page.locator('.rail .thumb')).toHaveCount(12);
   await expect(page.locator('.chapter')).toHaveCount(12);
-  await page.locator('.rail .thumb').nth(1).click();
+  await page.locator('.rail .thumb').nth(2).click();
   await expect(page.locator('.chapter').nth(2)).toHaveClass(/\bin\b/);
   await expect(page.locator('.chapter').nth(2).locator('.block').first()).toBeVisible();
   await expect.poll(() => page.locator('.signal-feed').textContent()).toContain('1,0,');
@@ -138,7 +138,7 @@ test('subsense.art/becoming-agential/ serves the Becoming Agential page with all
   page.on('response', r => { if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`); });
   await page.goto('./becoming-agential/');
   await expect(page).toHaveTitle('Becoming Agential — Reorienting Agency');
-  await expect(page.locator('.thumb')).toHaveCount(11);
+  await expect(page.locator('.thumb')).toHaveCount(12);
   await expect(page.locator('.chapter')).toHaveCount(12);
   expect(failed).toEqual([]);
 });
