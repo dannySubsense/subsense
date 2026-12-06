@@ -121,7 +121,8 @@
   p.x-=uPan;float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);p=vec3(p.x,p.y*cp-p.z*sp,p.y*sp+p.z*cp);
   float f=3.2/(3.2-p.z);gl_Position=vec4(p.x*f*uScale/uAspect,p.y*f*uScale+uLift,-p.z*.2,1.);
   // Each band tears on its own clock: now one, then another elsewhere, each jittering through a few positions.
-  {float sy=gl_Position.y/gl_Position.w,band=floor((sy+1.)*22.),ph=fract(sin(band*7.13)*913.7);
+  {float sy=gl_Position.y/gl_Position.w,zone=floor((sy+1.)*5.),cut=3.+floor(fract(sin(zone*41.7)*317.3)*38.),band=zone*97.+floor(fract((sy+1.)*5.)*cut),ph=fract(sin(band*7.13)*913.7);
+   // Zones of the screen are cut into slices of different counts, so bands range from slivers to slabs.
    float k=floor(uTime*4.+ph*40.),h=fract(sin(band*12.9898+k*78.233)*43758.5453);
    float on=step(.985-uPulse*.12,h);
    if(on>0.){float d=fract(h*91.7)-.5,from=fract(h*7.31)*2.-1.,sx=gl_Position.x/gl_Position.w;
