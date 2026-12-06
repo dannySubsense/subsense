@@ -209,18 +209,18 @@
     for (let i = 0; i < d.data.length; i += 4) { const n = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = n < .5 ? 20 : 250; d.data[i + 3] = Math.random() < .35 ? Math.abs(n - .5) * 34 : 0; }
     x.putImageData(d, 0, 0); return fctx.createPattern(g, 'repeat');
   });
-  // Dirt is redrawn on a projector-like beat; a long vertical scratch may hold for a few beats, wandering slightly.
-  let dirt = [], beat = -1, scratch = null;
+  // Dirt is redrawn on a projector-like beat at new random places; a few long scratches run the full height, hold for seconds and wobble sideways.
+  let dirt = [], beat = -1, scratches = [];
   const rnd = (a, b) => a + Math.random() * (b - a);
-  // Wear: a tile of fine scratches and abrasion laid over everything, nudged each beat like film in a gate.
+  // Wear: a tile of abrasion and small scuffs, jumping to a new random offset each beat, never scrolling.
   const wear = (() => {
     const g = document.createElement('canvas'); g.width = g.height = 512; const x = g.getContext('2d');
-    for (let i = 0; i < 260; i++) { // fine scratches, mostly running with the film (vertical), some across
-      const vert = Math.random() < .7, X = rnd(0, 512), Y = rnd(0, 512), L = vert ? rnd(20, 220) : rnd(4, 40), t = vert ? Math.PI / 2 + rnd(-.06, .06) : rnd(0, Math.PI);
+    for (let i = 0; i < 70; i++) { // short nicks and scuffs in any direction; no runs of parallel lines
+      const X = rnd(0, 512), Y = rnd(0, 512), L = rnd(2, 14), t = rnd(0, Math.PI);
       x.strokeStyle = Math.random() < .5 ? `rgba(255,255,250,${rnd(.15, .45)})` : `rgba(16,18,16,${rnd(.08, .28)})`; x.lineWidth = rnd(.3, .8);
       x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(t) * L, Y + Math.sin(t) * L); x.stroke();
     }
-    for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(16,18,16,${rnd(.05, .3)})`; x.fillRect(rnd(0, 512), rnd(0, 512), rnd(.5, 1.6), rnd(.5, 1.6)); } // abrasion
+    for (let i = 0; i < 700; i++) { x.fillStyle = Math.random() < .4 ? `rgba(255,255,250,${rnd(.2, .5)})` : `rgba(16,18,16,${rnd(.05, .3)})`; x.fillRect(rnd(0, 512), rnd(0, 512), rnd(.5, 1.8), rnd(.5, 1.8)); } // abrasion
     return fctx.createPattern(g, 'repeat');
   })();
   function grit(w, h) {
@@ -242,19 +242,20 @@
     const c = fctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
     c.globalAlpha = backdrop ? .4 : .55; c.fillStyle = grains[Math.floor(clock / 83) % 4]; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
     const b = Math.floor(clock / 83);
-    c.save(); c.translate((b * 137) % 512 * .07 + rnd(-1, 1), (b * 211) % 512); c.globalAlpha = backdrop ? .5 : .65; c.fillStyle = wear; c.fillRect(-512, -1024, w + 1024, h + 2048); c.restore(); c.globalAlpha = 1;
+    const ow = Math.sin(b * 12.9898) * 43758.5453, oh = Math.sin(b * 78.233) * 12345.678;
+    c.save(); c.translate((ow - Math.floor(ow)) * 512, (oh - Math.floor(oh)) * 512); c.globalAlpha = backdrop ? .5 : .65; c.fillStyle = wear; c.fillRect(-512, -1024, w + 1024, h + 2048); c.restore(); c.globalAlpha = 1;
     if (b !== beat) {
       beat = b; dirt = grit(w, h);
-      if (scratch && --scratch.left <= 0) scratch = null;
-      if (!scratch && Math.random() < .04) scratch = { x: rnd(.05, .95) * w, y0: rnd(-.2, .4) * h, y1: rnd(.6, 1.2) * h, a: rnd(.25, .5), light: Math.random() < .5, left: Math.floor(rnd(3, 14)) };
-      if (scratch) scratch.x += rnd(-1.5, 1.5);
+      scratches = scratches.filter(t => --t.left > 0);
+      if (scratches.length < 3 && Math.random() < .03) scratches.push({ x: rnd(.05, .95) * w, a: rnd(.18, .4), light: Math.random() < .6, left: Math.floor(rnd(20, 90)) });
+      for (const t of scratches) { t.x += rnd(-1.2, 1.2); t.on = Math.random() < .85; }
     }
     for (const d of dirt) {
       if (d.kind === 'fleck') { c.fillStyle = d.light ? `rgba(250,250,244,${d.a})` : `rgba(16,18,16,${d.a})`; c.beginPath(); d.pts.forEach(([x, y], k) => k ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); }
       else if (d.kind === 'nick') { c.strokeStyle = `rgba(16,18,16,${d.a})`; c.lineWidth = .6; c.beginPath(); c.moveTo(d.x, d.y); c.lineTo(d.x2, d.y2); c.stroke(); }
       else { c.strokeStyle = `rgba(16,18,16,${d.a})`; c.lineWidth = .55; c.beginPath(); c.moveTo(d.x, d.y); c.quadraticCurveTo(d.cx, d.cy, d.x2, d.y2); c.stroke(); }
     }
-    if (scratch) { c.strokeStyle = scratch.light ? `rgba(252,252,246,${scratch.a + .2})` : `rgba(16,18,16,${scratch.a})`; c.lineWidth = .7; c.beginPath(); c.moveTo(scratch.x, scratch.y0); c.lineTo(scratch.x + rnd(-.8, .8), scratch.y1); c.stroke(); }
+    for (const t of scratches) if (t.on) { c.strokeStyle = t.light ? `rgba(252,252,246,${t.a + .25})` : `rgba(16,18,16,${t.a})`; c.lineWidth = .6; c.beginPath(); c.moveTo(t.x, 0); c.lineTo(t.x + rnd(-1, 1), h); c.stroke(); }
     c.strokeStyle = 'rgba(16,18,16,.55)'; c.lineWidth = .5; c.beginPath();
     for (const x of crosses) {
       if (clock > x.next) { if (x.next) { x.x = Math.min(.97, Math.max(.03, x.x + rnd(-.04, .04))); x.y = Math.min(.97, Math.max(.03, x.y + rnd(-.04, .04))); } x.next = clock + rnd(1500, 6000); }

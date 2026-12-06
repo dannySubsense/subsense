@@ -21,6 +21,17 @@
         const v = document.createElement('video');
         Object.assign(v, { src: ch.video.src, poster: ch.video.poster, controls: true, preload: 'none', playsInline: true }); v.setAttribute('aria-label', ch.alt[0]);
         fig.append(v);
+      } else if (ch.stop) {
+        // Stop motion: one frame, the positions cut in turn; the programmed joint values beside it follow along.
+        fig.classList.add('stop'); fig.innerHTML = `<span class="shot"><img alt=""></span><span class="mark"></span>`;
+        fig.querySelector('img').alt = ch.alt[0];
+        const code = document.createElement('div'); code.className = 'block code'; place(code, ch.code); code.style.setProperty('--d', '200ms');
+        code.innerHTML = `<p class="code-k"></p><pre class="code-cols"></pre>${ch.code.rows.map(() => '<pre class="code-row"></pre>').join('')}`;
+        code.querySelector('.code-k').textContent = ch.code.head; code.querySelector('.code-cols').textContent = ch.code.cols;
+        code.querySelectorAll('.code-row').forEach((r, k) => { r.textContent = ch.code.rows[k]; });
+        inner.append(code);
+        s.stop = { fig, code, frames: ch.stop.frames, marks: ch.stop.marks };
+        ch.stop.frames.forEach(n => { new Image().src = `assets/rail/${n}.jpg`; });
       } else {
         const row = document.createElement('div'); row.className = 'imgs';
         ch.images.forEach((name, k) => {
@@ -63,6 +74,7 @@
     thumbs.forEach((t, j) => { const on = j === k - 1; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
     if (k > 0) { const t = thumbs[k - 1]; rail.scrollTo({ top: t.offsetTop - rail.clientHeight / 2 + t.offsetHeight / 2, behavior: reduced ? 'auto' : 'smooth' }); }
     stepper = 0; sections[k]?.querySelectorAll('.cell').forEach((c, j) => c.classList.toggle('lit', j === 0));
+    if (sections[k]?.stop) showStop(sections[k], 0);
     count.textContent = k > 0 ? `${pad(k)} / ${total}  ${chapters[k - 1].label}` : `00 / ${total}`;
   }
   const ratios = new Map();
@@ -75,11 +87,17 @@
   sections.forEach(s => io.observe(s));
 
   // A sequence of pictures (the pluck: start, down, finish) steps through its frames while its chapter is open.
+  function showStop(sec, j) {
+    const st = sec.stop; if (!st) return;
+    st.fig.querySelector('img').src = `assets/rail/${st.frames[j]}.jpg`; st.fig.querySelector('.mark').textContent = st.marks[j];
+    st.code.querySelectorAll('.code-row').forEach((r, k) => r.classList.toggle('lit', k === j));
+  }
   setInterval(() => {
     const cur = sections[current]; if (!cur) return;
+    if (cur.stop) { stepper = (stepper + 1) % cur.stop.frames.length; showStop(cur, stepper); return; }
     const cells = cur.querySelectorAll('.cell'); if (cells.length < 2) return;
     stepper = (stepper + 1) % cells.length; cells.forEach((c, j) => c.classList.toggle('lit', j === stepper));
-  }, 1100);
+  }, 700);
 
   // Walkthrough: the story plays itself, a chapter at a time, until the reader takes over.
   const walk = document.querySelector('#walk');

@@ -72,15 +72,17 @@
       ]
     },
     {
-      "label": "METHODOLOGY", "slides": [12, 23],
-      "images": ["gesture-start", "gesture-down", "gesture-finish"], "alt": ["The arm at the start of a pluck", "The arm lowered onto the strings", "The arm at the end of a pluck"],
-      "marks": ["START POSITION", "DOWN POSITION", "FINISH POSITION"],
-      "focus": { "c": 1, "s": 12, "t": "42%" },
+      "label": "METHODOLOGY", "slides": [12, 21, 23],
+      "images": ["gesture-start"], "alt": ["The robotic arm plucking: start, down and finish positions in turn"],
+      "stop": { "frames": ["gesture-start", "gesture-down", "gesture-finish"], "marks": ["START POSITION", "DOWN POSITION", "FINISH POSITION"] },
+      "code": { "c": 9, "s": 4, "t": "46%", "head": "C2 | LOW STRING PLUCKING POSITIONS", "cols": "CODE  J1   J2   J3   J4   J5   J6  SPEED TIME", "rows": ["1     0  -40  -46  -25  -90   70   50   0.5", "1     0  -47  -57  -16  -90   72   50   0.5", "1     0  -49  -48  -20  -90   90   70   0.5"] },
+      "focus": { "c": 1, "s": 7, "t": "34%" },
       "blocks": [
         { "c": 1, "s": 3, "t": "4%", "kind": "head", "text": "METHODOLOGY\nROBOTIC ARM AS\nPLANT PROSTHETIC" },
         { "c": 4, "s": 3, "t": "4%", "kind": "prose", "text": "Biodata signals from the plant position the robotic arm at 1 of 7 strings and trigger the plucking motion, forward or backward, and control the speed and intervals of plucking." },
         { "c": 7, "s": 3, "t": "4%", "kind": "prose", "text": "The human holds down the strings at different positions along the guqin fret board for notes and chords." },
-        { "c": 10, "s": 3, "t": "4%", "kind": "prose", "text": "The human develops an intuition in their response and anticipation, to reveal harmony and synchronicity in concert with the plant." }
+        { "c": 10, "s": 3, "t": "4%", "kind": "prose", "text": "The human develops an intuition in their response and anticipation, to reveal harmony and synchronicity in concert with the plant." },
+        { "c": 9, "s": 4, "t": "80%", "kind": "ref", "text": "EACH PLUCK IS PROGRAMMED AS JOINT POSITIONS (J1–J6, DEGREES) SENT FROM TOUCHDESIGNER TO THE ARM" }
       ]
     },
     {
@@ -115,7 +117,7 @@
     },
     {
       "label": "CURRENTS 2027", "slides": [25],
-      "images": [], "video": { "src": "../../assets/guqin-performance.mp4", "poster": "assets/rail/guqin-poster.jpg", "thumb": "guqin-poster" },
+      "images": [], "video": { "src": "assets/performance.mp4", "poster": "assets/rail/performance.jpg", "thumb": "performance" },
       "alt": ["Performance documentation: plant, robotic arm and human playing the guqin"],
       "focus": { "c": 1, "s": 7, "t": "12%" },
       "blocks": [
