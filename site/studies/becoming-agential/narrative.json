@@ -96,7 +96,7 @@
     {
       "label": "SIGNAL", "slides": [17, 19],
       "images": ["signal-diagram"], "alt": ["Signal collection: the plant's biodata device, MIDI, signal processing into TouchDesigner"],
-      "focus": { "c": 5, "s": 6, "t": "20%" },
+      "focus": { "c": 5, "s": 8, "t": "20%" },
       "blocks": [
         { "c": 1, "s": 4, "t": "20%", "kind": "head", "text": "SIGNAL COLLECTION\nFROM PLANT" },
         { "c": 1, "s": 4, "t": "40%", "kind": "prose", "text": "Signal processing from the plant: analog current to digital MIDI output, received in TouchDesigner." },
