@@ -12,7 +12,7 @@ const files = new Set([
   // Unlisted test page for the Becoming Agential composition (noindex).
   ...['index.html', 'studies.css', 'signal-data.js', 'field.html', 'field.css', 'field.js', 'notation.js', 'studies.js', 'signal-clock.js', 'terrain.js',
     'landscape.js', 'field-register.js', 'mist.js', 'layout.css', 'layout.js', 'narrative.json',
-    ...['becoming-agential', 'guqin-poster', 'agential-midi-poster', 'touchdesigner', 'apparatus-diagram', 'gesture-start', 'gesture-down', 'gesture-finish', 'photo-wide', 'photo-plant', 'photo-strings', 'photo-screen', 'photo-desk'].map(n => `assets/rail/${n}.jpg`), 'assets/shanshui-open-ink-v3.png',
+    ...['becoming-agential', 'guqin-poster', 'agential-midi-poster', 'apparatus-diagram', 'signal-diagram', 'gesture-start', 'gesture-down', 'gesture-finish', 'photo-wide', 'photo-plant', 'photo-strings', 'photo-screen', 'photo-desk'].map(n => `assets/rail/${n}.jpg`), 'assets/shanshui-open-ink-v3.png',
     'assets/shanshui-mountain-field-v4.png', 'assets/qu-ding-summer-mountains.jpg'].map(file => `studies/becoming-agential/${file}`),
   ...['arm', 'guqin', 'laptop', 'plant', 'router', 'sensor'].map(name => `assets/apparatus-${name}.png`),
   ...['start', 'down', 'finish'].map(name => `assets/gesture-${name}.jpg`),

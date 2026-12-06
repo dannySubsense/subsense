@@ -120,7 +120,14 @@
   p.x=uTile+(uMir>.5?-p.x:p.x);
   p.x-=uPan;float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);p=vec3(p.x,p.y*cp-p.z*sp,p.y*sp+p.z*cp);
   float f=3.2/(3.2-p.z);gl_Position=vec4(p.x*f*uScale/uAspect,p.y*f*uScale+uLift,-p.z*.2,1.);
-  if(uPulse>0.){float band=floor((gl_Position.y+1.)*(14.+mod(uSeed,3.)*9.));float h=fract(sin(band*12.9898+uSeed*78.233)*43758.5453);if(h>.78){gl_Position.x+=(fract(h*91.7)-.5)*.06*uPulse;vGl=1.;}}
+  // Each band tears on its own clock: now one, then another elsewhere, each jittering through a few positions.
+  {float sy=gl_Position.y/gl_Position.w,band=floor((sy+1.)*22.),ph=fract(sin(band*7.13)*913.7);
+   float k=floor(uTime*4.+ph*40.),h=fract(sin(band*12.9898+k*78.233)*43758.5453);
+   float on=step(.985-uPulse*.12,h);
+   if(on>0.){float d=fract(h*91.7)-.5,from=fract(h*7.31)*2.-1.,sx=gl_Position.x/gl_Position.w;
+     float bend=smoothstep(from-.35,from+.35,sx*sign(d));
+     float jit=fract(sin(floor(uTime*14.)*3.1+band)*4375.85)-.5;
+     gl_Position.x+=(d+sign(d)*.15+jit*.08)*.32*(.3+.7*bend)*gl_Position.w;vGl=1.;}}
   float size=aColor.w>.5?3.2+aShade.z*40.:(.7+aShade.x*1.05)*(1.-aShade.y*.2);gl_PointSize=uDpr*uSize*size*f;vShade=aShade;vColor=aColor;vDepth=p.z;}`;
   const fs = `precision highp float;varying vec4 vShade;varying vec4 vColor;varying float vDepth;varying float vRnd;varying float vGl;uniform float uLines,uO,uBack;
   void main(){float ink=vShade.x;float edge=smoothstep(0.,uO,vShade.z)*smoothstep(0.,uO,1.-vShade.z);if(vRnd>edge)discard;float near=clamp(.8+vDepth*.4,.45,1.);
@@ -134,7 +141,7 @@
   vec3 col=mix(ink3,wash,(.1+(1.-ink)*.25)*(1.-vShade.y*.7));
   float a=(.2+ink*.7+vShade.y*.15)*near*(1.-.4*smoothstep(.75,1.,vShade.w));
   if(uBack>.5){col=mix(col,vec3(.72,.75,.71),.28);a*=.62*(1.-.4*smoothstep(.35,.8,ink));}
-  if(vGl>.5){col*=.35;a=min(1.,a*1.8+.15);}
+  if(vGl>.5){col*=.75;a=min(1.,a*1.25);}
   gl_FragColor=vec4(col,a);}`;
   function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
   const prog = gl.createProgram();
@@ -163,10 +170,11 @@
   // Now and then a signal burst tears the image into a few horizontal slices that slip sideways,
   // held for a moment in two or three steps, then snap back.
   let glitchUntil = 0, glitchNext = 6000, slices = 0, seedAt = 0;
+  window.addEventListener('field-glitch', () => { glitchUntil = clock + 2400; seedAt = 0; }); // for reviewing a glitch on demand
   window.addEventListener('signal-burst', () => {
     feed.scrollTop = feed.scrollHeight;
     if (clock < glitchNext) return;
-    glitchUntil = clock + 260 + Math.random() * 320; glitchNext = clock + 9000 + Math.random() * 9000; seedAt = 0;
+    glitchUntil = clock + 1200 + Math.random() * 1200; glitchNext = clock + 9000 + Math.random() * 9000; seedAt = 0;
   });
   feed.scrollTop = feed.scrollHeight;
 
@@ -201,8 +209,8 @@
     x.putImageData(d, 0, 0); return fctx.createPattern(g, 'repeat');
   });
   const motes = [];
-  const mote = () => { const hair = Math.random() < .18; return { x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .00002, vy: (Math.random() - .3) * .000015, r: hair ? 0 : .6 + Math.random() * 1.6, len: hair ? 18 + Math.random() * 60 : 0, bend: (Math.random() - .5) * 30, rot: Math.random() * Math.PI, a: .15 + Math.random() * .35, born: clock, life: 3000 + Math.random() * 9000 }; };
-  for (let i = 0; i < 26; i++) motes.push(mote());
+  const mote = () => { const hair = Math.random() < .28; return { x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .00002, vy: (Math.random() - .3) * .000015, r: hair ? 0 : .8 + Math.random() * 2.2, len: hair ? 18 + Math.random() * 60 : 0, bend: (Math.random() - .5) * 30, rot: Math.random() * Math.PI, a: .35 + Math.random() * .45, born: clock, life: 3000 + Math.random() * 9000 }; };
+  for (let i = 0; i < 48; i++) motes.push(mote());
   function drawFilm(w, h, dt) {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     if (film.width !== Math.round(w * dpr) || film.height !== Math.round(h * dpr)) { film.width = Math.round(w * dpr); film.height = Math.round(h * dpr); }
@@ -226,9 +234,9 @@
     requestAnimationFrame(frame);
     const dt = last ? Math.min(t - last, 100) : 0; last = t;
     if (!paused && !document.hidden) clock += dt;
-    if (typeof signalRows === 'undefined' && clock > glitchNext) { glitchUntil = clock + 260 + Math.random() * 320; glitchNext = clock + 12000 + Math.random() * 12000; seedAt = 0; } // pages without the plant signal glitch on their own
-    pulse = clock < glitchUntil ? (backdrop ? .5 : 1) : 0;
-    if (pulse && clock > seedAt) { slices = Math.floor(Math.random() * 1000); seedAt = clock + 90 + Math.random() * 120; }
+    if (typeof signalRows === 'undefined' && clock > glitchNext) { glitchUntil = clock + 1200 + Math.random() * 1200; glitchNext = clock + 12000 + Math.random() * 12000; seedAt = 0; } // pages without the plant signal glitch on their own
+    pulse = clock < glitchUntil ? 1 : 0;
+    if (pulse && clock > seedAt) { slices = Math.floor(Math.random() * 1000); seedAt = clock + 70 + Math.random() * 260; }
     pointer.sx += (pointer.x - pointer.sx) * .05; pointer.sy += (pointer.y - pointer.sy) * .05;
     if (!cloud) return;
     const dpr = Math.min(devicePixelRatio || 1, 2), w = stage.clientWidth, h = stage.clientHeight;
