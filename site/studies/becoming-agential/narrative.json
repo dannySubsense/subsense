@@ -1,158 +1,128 @@
 {
-  "source": "subsense-original-content/becoming agential/becoming_agential_edited slide deck.pdf (25 slides). Wording is the deck's own, lightly trimmed; third-party ideas are summarised with their reference, not quoted at length.",
-  "intro": [
-    { "c": 5, "s": 3, "t": "34%", "kind": "head", "text": "[BECOMING AGENTIAL]\nMULTISPECIES ECOLOGIES," },
-    { "c": 3, "s": 3, "t": "38%", "kind": "head", "text": "PLANT, ROBOT, GUQIN, AND HUMAN" },
-    { "c": 4, "s": 3, "t": "52%", "kind": "head", "text": "FOR:\n     A SPIDER PLANT\nA MYCOBOT ARM" },
-    { "c": 8, "s": 4, "t": "70%", "kind": "ref", "text": "SELECT AN IMAGE, OR SCROLL TO MOVE THROUGH THE WORK" }
+  "source": "Chapter text and order: subsense-original-content/becoming agential/becoming_agential_edited slide deck.pdf (slide numbers per chapter), wording the deck's own, lightly trimmed. Photographs: Assets/Photos-001 (Dec. 9–10, 2022) and Assets/becoming_agential01.png, shown in black and white. Closing statement: Becoming Agential CURRENTS 2027 Application Working Packet, draft work statement, verbatim.",
+  "opening": [
+    { "c": 4, "s": 4, "t": "28%", "kind": "head", "text": "[BECOMING AGENTIAL]\nMULTISPECIES ECOLOGIES" },
+    { "c": 2, "s": 3, "t": "38%", "kind": "head", "text": "DANNY CLARKE\nHARVARD GSD, 2022" },
+    { "c": 5, "s": 4, "t": "50%", "kind": "head", "text": "FOR:\n     A SPIDER PLANT\n     A ROBOTIC ARM\n     A GUQIN\nAND A HUMAN" },
+    { "c": 2, "s": 5, "t": "76%", "kind": "ref", "text": "6365 ENACTIVE DESIGN: CREATIVE APPLICATIONS THROUGH CONCURRENT HUMAN-MACHINE INTERACTION\nINSTRUCTOR: JOSE LUIS GARCIA DEL CASTILLO LOPEZ | DEC. 12, 2022" },
+    { "c": 9, "s": 3, "t": "62%", "kind": "head", "flip": true, "text": "PLANTS PLAY\nTHE GUQIN" }
   ],
   "chapters": [
     {
-      "slides": [1],
-      "image": "becoming-agential",
-      "alt": "Becoming Agential title image",
-      "caption": "Becoming Agential, 2022",
-      "focus": { "c": 1, "s": 7, "t": "14%" },
+      "label": "AGENTIAL REALISM", "slides": [2],
+      "images": ["photo-wide"], "alt": ["The apparatus in the studio: guqin, plant, robotic arm and laptop"],
+      "focus": { "c": 7, "s": 6, "t": "8%" },
       "blocks": [
-        { "c": 9, "s": 4, "t": "14%", "kind": "head", "text": "BECOMING AGENTIAL\nMULTISPECIES ECOLOGIES | DANNY CLARKE" },
-        { "c": 9, "s": 4, "t": "30%", "kind": "ref", "text": "6365 ENACTIVE DESIGN: CREATIVE APPLICATIONS THROUGH CONCURRENT HUMAN-MACHINE INTERACTION\nHARVARD GSD | DEC. 12, 2022" },
-        { "c": 9, "s": 3, "t": "74%", "kind": "head", "flip": true, "text": "PLANTS PLAY\nTHE GUQIN" }
+        { "c": 1, "s": 5, "t": "10%", "kind": "head", "text": "AGENTIAL REALISM\nSUBJECTIVITY, AGENCY, CAUSALITY" },
+        { "c": 1, "s": 5, "t": "26%", "kind": "prose", "text": "Agential realism is a theory proposed by Karen Barad, in which the universe comprises phenomena which are “the ontological inseparability of intra-acting agencies”. For Barad, phenomena or objects do not precede their interaction; rather, ‘objects’ emerge through particular intra-actions." },
+        { "c": 1, "s": 5, "t": "54%", "kind": "prose", "text": "Thus apparatuses, which produce phenomena, are not assemblages of humans and nonhumans. Rather, they are the condition of possibility of ‘humans’ and ‘non-humans’, not merely as ideational concepts, but in their materiality." },
+        { "c": 1, "s": 5, "t": "80%", "kind": "ref", "text": "AFTER KAREN BARAD" }
       ]
     },
     {
-      "slides": [2],
-      "image": "plant-detail",
-      "alt": "Close view of the spider plant",
-      "caption": "Spider plant, bioagent",
-      "focus": { "c": 5, "s": 5, "t": "8%" },
+      "label": "CLIMATE | AI", "slides": [3, 4],
+      "images": ["agential-midi-poster"], "alt": ["TouchDesigner network receiving the plant's signal"],
+      "focus": { "c": 1, "s": 6, "t": "36%" },
       "blocks": [
-        { "c": 1, "s": 3, "t": "12%", "kind": "head", "text": "AGENTIAL REALISM\nSUBJECTIVITY, AGENCY, CAUSALITY" },
-        { "c": 1, "s": 4, "t": "62%", "kind": "prose", "text": "Objects do not precede their interaction; they emerge through particular intra-actions. Apparatuses are the condition of possibility of ‘humans’ and ‘non-humans’, in their materiality." },
-        { "c": 1, "s": 4, "t": "80%", "kind": "ref", "text": "AFTER KAREN BARAD, AGENTIAL REALISM" }
+        { "c": 1, "s": 5, "t": "8%", "kind": "head", "text": "AGENTIAL REALISM\nCLIMATE | AI" },
+        { "c": 8, "s": 5, "t": "8%", "kind": "prose", "text": "Emissions from information and communication technology are projected to exceed 14% of global emissions by 2040, mainly from data centres and communication networks; AI, as an increasingly significant part of it, will also become a substantial cause of emissions." },
+        { "c": 8, "s": 5, "t": "34%", "kind": "ref", "text": "NORDGREN, “ARTIFICIAL INTELLIGENCE AND CLIMATE CHANGE: ETHICAL ISSUES”, JICES, 2022" },
+        { "c": 8, "s": 5, "t": "46%", "kind": "prose", "text": "In Atlas of AI, Kate Crawford argues that AI is a technology of extraction: from the minerals drawn from the earth, to the labour pulled from low-wage information workers, to the data taken from every action and expression." },
+        { "c": 8, "s": 5, "t": "70%", "kind": "ref", "text": "AFTER KATE CRAWFORD, ATLAS OF AI" }
       ]
     },
     {
-      "slides": [3, 4],
-      "image": "touchdesigner",
-      "alt": "TouchDesigner network for the project",
-      "caption": "TouchDesigner network",
-      "focus": { "c": 1, "s": 6, "t": "40%" },
+      "label": "REORIENTING AGENCY", "slides": [5],
+      "images": ["photo-plant"], "alt": ["The plant beside the guqin, the robotic arm beyond"],
+      "focus": { "c": 6, "s": 4, "t": "6%" },
       "blocks": [
-        { "c": 8, "s": 4, "t": "10%", "kind": "head", "text": "AGENTIAL REALISM\nCLIMATE | AI" },
-        { "c": 8, "s": 4, "t": "24%", "kind": "prose", "text": "Emissions from information technology are projected to exceed 14% of global emissions by 2040, mainly from data centres and communication networks. AI, as an increasingly significant part of it, becomes a substantial cause of emissions." },
-        { "c": 8, "s": 4, "t": "44%", "kind": "ref", "text": "NORDGREN, “ARTIFICIAL INTELLIGENCE AND CLIMATE CHANGE: ETHICAL ISSUES”, JICES, 2022" },
-        { "c": 8, "s": 4, "t": "56%", "kind": "prose", "text": "AI as a technology of extraction: from the minerals drawn from the earth, to the labour of low-wage information workers, to the data taken from every action and expression." },
-        { "c": 8, "s": 4, "t": "70%", "kind": "ref", "text": "KATE CRAWFORD, ATLAS OF AI" }
-      ]
-    },
-    {
-      "slides": [5, 6],
-      "image": "robot-plant",
-      "alt": "The robotic arm beside the spider plant",
-      "caption": "Robotic arm and spider plant",
-      "focus": { "c": 4, "s": 5, "t": "12%" },
-      "blocks": [
-        { "c": 1, "s": 3, "t": "12%", "kind": "head", "text": "MULTISPECIES COLLABORATION\nREORIENTING AGENCY" },
-        { "c": 1, "s": 3, "t": "30%", "kind": "prose", "text": "The proposal is a theoretical question concerning the agency and intelligence that is afforded algorithms and robotics." },
-        { "c": 10, "s": 3, "t": "40%", "kind": "prose", "text": "A framework to contextualize the social relationship with algorithms through a multispecies artistic engagement that brings nonhuman bioagents into the creative process." },
+        { "c": 1, "s": 5, "t": "10%", "kind": "head", "text": "MULTISPECIES COLLABORATION\nREORIENTING AGENCY" },
+        { "c": 1, "s": 5, "t": "24%", "kind": "prose", "text": "The proposal is a theoretical question concerning the agency and intelligence that is afforded algorithms and robotics." },
+        { "c": 1, "s": 5, "t": "40%", "kind": "prose", "text": "The project’s aim is to provide a framework to contextualize the social relationship with algorithms through a multispecies artistic engagement that brings nonhuman bioagents into the creative process." },
         { "c": 10, "s": 3, "t": "66%", "kind": "head", "text": "ALGORITHMS AND ROBOTICS\nREFRAMED AS\nPROSTHETIC ACTORS" }
       ]
     },
     {
-      "slides": [6, 7],
-      "image": "guqin-poster",
-      "alt": "The guqin during performance",
-      "caption": "Guqin",
-      "focus": { "c": 2, "s": 7, "t": "30%" },
+      "label": "PLANT – HUMAN", "slides": [6],
+      "images": ["becoming-agential"], "alt": ["From above: the robotic arm, a hand on the guqin strings, the plant"],
+      "focus": { "c": 1, "s": 8, "t": "34%" },
       "blocks": [
-        { "c": 2, "s": 3, "t": "10%", "kind": "head", "text": "THE GUQIN" },
-        { "c": 6, "s": 4, "t": "10%", "kind": "prose", "text": "An ancient Chinese stringed instrument that has existed for over 3000 years, endowed with cosmological and metaphysical significance: it lets the musician invoke and communicate their deepest feelings, connecting higher realms of consciousness to the earth." },
-        { "c": 10, "s": 3, "t": "72%", "kind": "prose", "text": "Algorithms and robotics become the prosthetics of nonhuman bioagents, working with a human agent to create generative music." }
+        { "c": 1, "s": 5, "t": "8%", "kind": "prose", "text": "Continuing my inquiry into plant–human creative processes, algorithms and robotics become the prosthetics of nonhuman bioagents working in collaboration with a human agent to create generative music using a Chinese guqin." }
       ]
     },
     {
-      "slides": [8, 9, 10],
-      "image": "agential-gesture",
-      "alt": "The robotic arm over the guqin strings",
-      "caption": "Plant and human play together",
-      "focus": { "c": 6, "s": 6, "t": "36%" },
+      "label": "THE GUQIN", "slides": [7],
+      "images": ["photo-strings"], "alt": ["The robotic arm over the guqin strings"],
+      "focus": { "c": 8, "s": 4, "t": "6%" },
       "blocks": [
-        { "c": 1, "s": 4, "t": "12%", "kind": "prose", "text": "The provocation is concerned with the posthuman relationship to the natural world in the face of impending climate change crisis." },
-        { "c": 1, "s": 4, "t": "40%", "kind": "head", "text": "PROPOSAL 1\nCOLLABORATION WITH PLANT,\nPLANT AS CLIMATE MEDIATOR" },
-        { "c": 1, "s": 4, "t": "56%", "kind": "head", "text": "PROPOSAL 2\nPLANETARY CLIMATE DATA\nAS MEDIATED COLLABORATION" },
-        { "c": 7, "s": 4, "t": "14%", "kind": "ref", "text": "PLANT - HUMAN PLAY GUQIN TOGETHER\nCLIMATE - HUMAN PLAY GUQIN TOGETHER" }
+        { "c": 1, "s": 3, "t": "10%", "kind": "head", "text": "THE GUQIN" },
+        { "c": 1, "s": 6, "t": "24%", "kind": "prose", "text": "The guqin is an ancient Chinese stringed instrument that has existed for over 3000 years. The guqin is endowed with cosmological and metaphysical significance that empowers the musician to invoke and communicate their deepest feelings, connecting higher realms of consciousness to the earth." }
       ]
     },
     {
-      "slides": [11, 13, 14, 15, 16],
-      "image": "agential-apparatus",
-      "alt": "The full apparatus: plant, sensor, laptop, router, arm and guqin",
-      "caption": "Apparatus",
-      "focus": { "c": 1, "s": 8, "t": "22%" },
+      "label": "PROVOCATION", "slides": [8, 9, 10],
+      "images": ["photo-desk"], "alt": ["Plant, guqin, robotic arm and laptop in the studio"],
+      "focus": { "c": 6, "s": 7, "t": "30%" },
       "blocks": [
-        { "c": 1, "s": 4, "t": "8%", "kind": "head", "text": "PROCESS + DEVELOPMENT\nPROCESS DIAGRAM | HARDWARE, SOFTWARE" },
-        { "c": 10, "s": 3, "t": "22%", "kind": "ref", "text": "SPIDER PLANT\nBIODATA SONIFICATION DEVICE\nLAPTOP\nWIFI ROUTER\nMYCOBOT PI\nGUQIN" },
-        { "c": 10, "s": 3, "t": "62%", "kind": "prose", "text": "Plant signals control the robotic arm across a local wifi network, in real-time communication." }
+        { "c": 1, "s": 5, "t": "8%", "kind": "prose", "text": "The provocation is concerned with the posthuman relationship to the natural world in the face of impending climate change crisis." },
+        { "c": 1, "s": 4, "t": "34%", "kind": "head", "text": "PROPOSAL 1\nCOLLABORATION WITH PLANT,\nPLANT AS CLIMATE MEDIATOR" },
+        { "c": 1, "s": 4, "t": "46%", "kind": "ref", "text": "PLANT – HUMAN PLAY GUQIN TOGETHER" },
+        { "c": 1, "s": 4, "t": "60%", "kind": "head", "text": "PROPOSAL 2\nPLANETARY CLIMATE DATA\nAS MEDIATED COLLABORATION" },
+        { "c": 1, "s": 4, "t": "72%", "kind": "ref", "text": "CLIMATE – HUMAN PLAY GUQIN TOGETHER" }
       ]
     },
     {
-      "slides": [17, 19],
-      "image": "agential-midi-poster",
-      "alt": "MIDI signal from the plant",
-      "caption": "Signal collection",
-      "focus": { "c": 4, "s": 6, "t": "18%" },
+      "label": "METHODOLOGY", "slides": [12, 23],
+      "images": ["gesture-start", "gesture-down", "gesture-finish"], "alt": ["The arm at the start of a pluck", "The arm lowered onto the strings", "The arm at the end of a pluck"],
+      "marks": ["START POSITION", "DOWN POSITION", "FINISH POSITION"],
+      "focus": { "c": 1, "s": 12, "t": "42%" },
       "blocks": [
-        { "c": 1, "s": 3, "t": "18%", "kind": "head", "text": "SIGNAL COLLECTION\nFROM PLANT" },
-        { "c": 10, "s": 3, "t": "40%", "kind": "head", "text": "ANALOG CURRENT\nTO DIGITAL MIDI OUTPUT" },
-        { "c": 10, "s": 3, "t": "58%", "kind": "ref", "text": "MIDI → TOUCHDESIGNER\nMIDI IN, SIGNAL PROCESSING" }
+        { "c": 1, "s": 3, "t": "4%", "kind": "head", "text": "METHODOLOGY\nROBOTIC ARM AS\nPLANT PROSTHETIC" },
+        { "c": 4, "s": 3, "t": "4%", "kind": "prose", "text": "Biodata signals from the plant position the robotic arm at 1 of 7 strings and trigger the plucking motion, forward or backward, and control the speed and intervals of plucking." },
+        { "c": 7, "s": 3, "t": "4%", "kind": "prose", "text": "The human holds down the strings at different positions along the guqin fret board for notes and chords." },
+        { "c": 10, "s": 3, "t": "4%", "kind": "prose", "text": "The human develops an intuition in their response and anticipation, to reveal harmony and synchronicity in concert with the plant." }
       ]
     },
     {
-      "slides": [18, 20, 21, 22, 24],
-      "image": "touch-code-poster",
-      "alt": "TouchDesigner sending position messages",
-      "caption": "Position messages",
-      "focus": { "c": 2, "s": 7, "t": "34%" },
+      "label": "PROCESS DIAGRAM", "slides": [13, 14, 15, 16],
+      "images": ["apparatus-diagram"], "alt": ["Process diagram: plant, biodata sonification device, laptop, wifi router, MyCobot Pi, guqin"],
+      "focus": { "c": 1, "s": 8, "t": "24%" },
       "blocks": [
-        { "c": 2, "s": 4, "t": "10%", "kind": "head", "text": "TOUCHDESIGNER | ROBOT BEHAVIOR\nSENDING POSITION MESSAGES TO ROBOTIC ARM" },
-        { "c": 9, "s": 3, "t": "12%", "kind": "ref", "text": "WEBSOCKET SERVER\nREAL-TIME COMMUNICATION OVER LOCAL WIFI NETWORK" },
-        { "c": 10, "s": 3, "t": "80%", "kind": "ref", "text": "C2 | LOW STRING PLUCKING POSITIONS" }
+        { "c": 1, "s": 5, "t": "8%", "kind": "head", "text": "PROCESS DIAGRAM\nHARDWARE | SOFTWARE" },
+        { "c": 10, "s": 3, "t": "24%", "kind": "ref", "text": "SPIDER PLANT\nBIODATA SONIFICATION DEVICE\nLAPTOP\nWIFI ROUTER\nMYCOBOT PI\nGUQIN" },
+        { "c": 10, "s": 3, "t": "56%", "kind": "prose", "text": "Plant signals control the robotic arm across a local wifi network, in real-time communication." }
       ]
     },
     {
-      "slides": [12, 23],
-      "image": "gesture-start",
-      "alt": "The arm at the start of a pluck",
-      "caption": "Start position",
-      "focus": { "c": 5, "s": 6, "t": "12%" },
+      "label": "SIGNAL", "slides": [17, 19],
+      "images": ["touchdesigner"], "alt": ["TouchDesigner tables of the arm's joint positions"],
+      "focus": { "c": 5, "s": 6, "t": "20%" },
       "blocks": [
-        { "c": 1, "s": 3, "t": "12%", "kind": "head", "text": "METHODOLOGY\nROBOTIC ARM AS\nPLANT PROSTHETIC" },
-        { "c": 1, "s": 4, "t": "36%", "kind": "prose", "text": "Biodata signals from the plant position the robotic arm at 1 of 7 strings and trigger the plucking motion, forward or backward." },
-        { "c": 5, "s": 3, "t": "74%", "kind": "head", "text": "START POSITION" }
+        { "c": 1, "s": 4, "t": "20%", "kind": "head", "text": "SIGNAL COLLECTION\nFROM PLANT" },
+        { "c": 1, "s": 4, "t": "40%", "kind": "prose", "text": "Signal processing from the plant: analog current to digital MIDI output, received in TouchDesigner." },
+        { "c": 1, "s": 4, "t": "62%", "kind": "ref", "text": "MIDI → TOUCHDESIGNER\nMIDI IN, SIGNAL PROCESSING" }
       ]
     },
     {
-      "slides": [12, 23],
-      "image": "gesture-down",
-      "alt": "The arm lowered onto the strings",
-      "caption": "Down position",
-      "focus": { "c": 3, "s": 6, "t": "26%" },
+      "label": "ROBOT BEHAVIOR", "slides": [18, 20, 21, 22, 24],
+      "images": ["photo-screen"], "alt": ["The robotic arm beside the screen running its control software"],
+      "focus": { "c": 8, "s": 4, "t": "6%" },
       "blocks": [
-        { "c": 10, "s": 3, "t": "26%", "kind": "prose", "text": "Biodata signals control the speed and intervals of plucking." },
-        { "c": 3, "s": 3, "t": "12%", "kind": "head", "text": "DOWN POSITION" }
+        { "c": 1, "s": 5, "t": "10%", "kind": "head", "text": "TOUCHDESIGNER | ROBOT BEHAVIOR\nSENDING POSITION MESSAGES TO ROBOTIC ARM" },
+        { "c": 1, "s": 5, "t": "26%", "kind": "prose", "text": "TouchDesigner sends position messages to a websocket server on the arm, in real-time communication over the local wifi network." },
+        { "c": 1, "s": 5, "t": "46%", "kind": "ref", "text": "C2 | LOW STRING PLUCKING POSITIONS\nTHE MESSAGES RUN IN THE LOG AT RIGHT →" }
       ]
     },
     {
-      "slides": [12, 23, 25],
-      "image": "gesture-finish",
-      "alt": "The arm at the end of a pluck",
-      "caption": "Finish position",
-      "focus": { "c": 6, "s": 6, "t": "40%" },
+      "label": "CURRENTS 2027", "slides": [25],
+      "images": [], "video": { "src": "../../assets/guqin-performance.mp4", "poster": "assets/rail/guqin-poster.jpg", "thumb": "guqin-poster" },
+      "alt": ["Performance documentation: plant, robotic arm and human playing the guqin"],
+      "focus": { "c": 1, "s": 7, "t": "12%" },
       "blocks": [
-        { "c": 1, "s": 4, "t": "12%", "kind": "prose", "text": "The human holds down the strings at different positions along the guqin fret board for notes and chords." },
-        { "c": 1, "s": 4, "t": "34%", "kind": "prose", "text": "The human develops an intuition in their response and anticipation, to reveal harmony and synchronicity in concert with the plant." },
-        { "c": 6, "s": 3, "t": "28%", "kind": "head", "text": "FINISH POSITION" },
-        { "c": 1, "s": 3, "t": "78%", "kind": "head", "flip": true, "text": "BECOMING AGENTIAL\nPLANTS PLAY THE GUQIN" }
+        { "c": 9, "s": 4, "t": "6%", "kind": "head", "text": "BECOMING AGENTIAL\nPLANTS PLAY THE GUQIN" },
+        { "c": 9, "s": 4, "t": "20%", "kind": "head", "text": "CURRENTS 2027\nSANTA FE" },
+        { "c": 9, "s": 4, "t": "29%", "kind": "prose", "text": "Becoming Agential is a living, multispecies sound installation activated through scheduled human performances. A small high-desert plant assemblage, local environmental conditions, a guqin, and a robotic prosthesis form an unstable musical ecology. Plant biodata and conditions such as light, temperature, humidity, and soil moisture shape the apparatus's actions while a human performer listens, responds, and gradually develops intuition with the system. The work asks whether technology can become an instrument of attention rather than extraction: a means of learning to listen to another living being and, through it, to planetary forces too large to perceive directly." },
+        { "c": 1, "s": 7, "t": "78%", "kind": "ref", "text": "PROPOSED INSTALLATION, 12 × 16 FT · EL MUSEO CULTURAL, SANTA FE · JUNE 11–20, 2027" }
       ]
     }
   ]

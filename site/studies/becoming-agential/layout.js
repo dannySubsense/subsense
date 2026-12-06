@@ -1,79 +1,91 @@
-// Layout: the narrative of the slide deck told through its images. A rail of photographs scrolls on
-// the right; choosing one (by click, scroll or arrow keys) brings it into the field and sets that
-// chapter's text on the grid around it. Chapter content and placement live in narrative.json.
+// The narrative as a scroll: one chapter per screen, in order, read top to bottom. The rail on the right
+// is the index — it shows where the reader is and jumps to any chapter. Content lives in narrative.json.
 (async () => {
-  const rail = document.querySelector('#rail'), focus = document.querySelector('#focus'), blocks = document.querySelector('#blocks'), count = document.querySelector('#count');
-  const focusImg = focus.querySelector('img'), focusCap = focus.querySelector('figcaption');
+  const canvas = document.querySelector('#canvas'), rail = document.querySelector('#rail'), count = document.querySelector('#count');
   const data = await (await fetch('narrative.json')).json();
-  const chapters = data.chapters, total = String(chapters.length).padStart(2, '0');
+  const chapters = data.chapters, pad = n => String(n).padStart(2, '0'), total = pad(chapters.length);
+  const place = (el, p) => { el.style.setProperty('--c', p.c); el.style.setProperty('--s', p.s); el.style.setProperty('--t', p.t); };
+  const blocks = list => list.map((b, i) => {
+    const el = document.createElement('p');
+    el.className = `block ${b.kind || 'head'}${b.flip ? ' flip' : ''}`; el.textContent = b.text; place(el, b);
+    el.style.setProperty('--d', `${260 + i * 140}ms`);
+    return el;
+  });
+  function section(blockList, ch) {
+    const s = document.createElement('section'); s.className = 'chapter';
+    const inner = document.createElement('div'); inner.className = 'inner'; s.append(inner);
+    if (ch) {
+      s.setAttribute('aria-label', ch.label);
+      const fig = document.createElement('figure'); fig.className = 'focus'; place(fig, ch.focus);
+      if (ch.video) {
+        const v = document.createElement('video');
+        Object.assign(v, { src: ch.video.src, poster: ch.video.poster, controls: true, preload: 'none', playsInline: true }); v.setAttribute('aria-label', ch.alt[0]);
+        fig.append(v);
+      } else {
+        const row = document.createElement('div'); row.className = 'imgs';
+        ch.images.forEach((name, k) => {
+          const cell = document.createElement('div'); cell.className = 'cell';
+          cell.innerHTML = `<img src="assets/rail/${name}.jpg" alt="" loading="lazy">${ch.marks ? `<span class="mark">${ch.marks[k]}</span>` : ''}`;
+          cell.querySelector('img').alt = ch.alt[k] || '';
+          row.append(cell);
+        });
+        fig.append(row);
+      }
+      inner.append(fig);
+    }
+    inner.append(...blocks(blockList));
+    canvas.append(s); return s;
+  }
+  const sections = [section(data.opening), ...chapters.map(ch => section(ch.blocks, ch))];
+  let stepper = 0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let current = null, busy = false; // null until the opening is first set
+  const go = k => sections[k].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
 
   const thumbs = chapters.map((ch, i) => {
     const b = document.createElement('button');
-    b.className = 'thumb'; b.type = 'button'; b.setAttribute('aria-label', `${String(i + 1).padStart(2, '0')}: ${ch.caption}`);
-    b.innerHTML = `<span class="n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><img src="assets/rail/${ch.image}.jpg" alt="" loading="lazy">`;
-    b.addEventListener('click', () => go(i === current ? -1 : i));
-    rail.append(b);
-    return b;
+    b.className = 'thumb'; b.type = 'button'; b.setAttribute('aria-label', `${pad(i + 1)}: ${ch.label}`);
+    b.innerHTML = `<span class="n" aria-hidden="true">${pad(i + 1)}</span><img src="assets/rail/${ch.video ? ch.video.thumb : ch.images[0]}.jpg" alt="">`;
+    b.addEventListener('click', () => { stopWalk(); go(i + 1); });
+    rail.append(b); return b;
   });
 
-  const place = (el, p) => { el.style.setProperty('--c', p.c); el.style.setProperty('--s', p.s); el.style.setProperty('--t', p.t); };
-  function setBlocks(list) {
-    blocks.replaceChildren(...list.map((b, i) => {
-      const el = document.createElement('p');
-      el.className = `block ${b.kind || 'head'}${b.flip ? ' flip' : ''}`;
-      el.textContent = b.text; place(el, b);
-      setTimeout(() => el.classList.add('in'), reduced ? 0 : 260 + i * 140);
-      return el;
-    }));
+  // The chapter filling most of the screen is the current one: its text sets in, the rail follows.
+  let current = -1;
+  function setCurrent(k) {
+    if (k === current) return; current = k;
+    sections.forEach((s, j) => s.classList.toggle('in', j === k));
+    rail.classList.toggle('selecting', k > 0);
+    thumbs.forEach((t, j) => { const on = j === k - 1; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
+    if (k > 0) { const t = thumbs[k - 1]; rail.scrollTo({ top: t.offsetTop - rail.clientHeight / 2 + t.offsetHeight / 2, behavior: reduced ? 'auto' : 'smooth' }); }
+    stepper = 0; sections[k]?.querySelectorAll('.cell').forEach((c, j) => c.classList.toggle('lit', j === 0));
+    count.textContent = k > 0 ? `${pad(k)} / ${total}  ${chapters[k - 1].label}` : `00 / ${total}`;
   }
+  const ratios = new Map();
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => ratios.set(e.target, e.intersectionRatio));
+    let best = 0, bestR = -1; sections.forEach((s, j) => { const r = ratios.get(s) || 0; if (r > bestR) { bestR = r; best = j; } });
+    setCurrent(best);
+  }, { threshold: [0, .25, .5, .75, 1] });
+  sections.forEach(s => io.observe(s));
 
-  function go(i) {
-    if (busy || i === current) return;
-    current = i;
-    rail.classList.toggle('selecting', i >= 0);
-    thumbs.forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-pressed', String(k === i)); });
-    count.textContent = `${i >= 0 ? String(i + 1).padStart(2, '0') : '00'} / ${total}`;
-    if (i < 0) { focus.hidden = true; setBlocks(data.intro); return; }
-    const ch = chapters[i], thumb = thumbs[i];
-    thumb.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
-    // The image travels out of the rail into its place on the grid.
-    const from = thumb.getBoundingClientRect();
-    focusImg.src = `assets/rail/${ch.image}.jpg`; focusImg.alt = ch.alt; focusCap.textContent = `${String(i + 1).padStart(2, '0')} / ${ch.caption}`;
-    focus.hidden = false; place(focus, ch.focus);
-    if (!reduced && matchMedia('(min-width: 761px)').matches) {
-      busy = true;
-      const to = focus.getBoundingClientRect(), sx = from.width / to.width;
-      focus.classList.add('flying');
-      focus.style.transformOrigin = '0 0';
-      focus.style.transform = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${sx})`;
-      focus.style.opacity = '.4';
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        focus.classList.remove('flying');
-        focus.style.transition = 'transform .75s cubic-bezier(.2,.7,.1,1), opacity .5s ease';
-        focus.style.transform = ''; focus.style.opacity = '';
-        setTimeout(() => { focus.style.transition = ''; busy = false; }, 780);
-      }));
-    }
-    setBlocks(ch.blocks);
-  }
+  // A sequence of pictures (the pluck: start, down, finish) steps through its frames while its chapter is open.
+  setInterval(() => {
+    const cur = sections[current]; if (!cur) return;
+    const cells = cur.querySelectorAll('.cell'); if (cells.length < 2) return;
+    stepper = (stepper + 1) % cells.length; cells.forEach((c, j) => c.classList.toggle('lit', j === stepper));
+  }, 1100);
 
-  // Moving through the work: wheel or arrow keys step through the chapters in the deck's order.
-  let wheelLock = 0;
-  document.querySelector('.canvas').addEventListener('wheel', e => {
-    if (matchMedia('(max-width: 760px)').matches) return;
-    e.preventDefault();
-    const now = performance.now(); if (now < wheelLock || Math.abs(e.deltaY) < 8) return;
-    wheelLock = now + 700;
-    go(Math.max(-1, Math.min(chapters.length - 1, (current ?? -1) + (e.deltaY > 0 ? 1 : -1))));
-  }, { passive: false });
-  addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); go(Math.min(chapters.length - 1, (current ?? -1) + 1)); }
-    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(Math.max(-1, (current ?? -1) - 1)); }
-    if (e.key === 'Escape') go(-1);
-  });
-
-  go(-1);
+  // Walkthrough: the story plays itself, a chapter at a time, until the reader takes over.
+  const walk = document.querySelector('#walk');
+  let walking = !reduced, timer = 0;
+  const dwell = k => { const words = (k ? chapters[k - 1].blocks : data.opening).reduce((n, b) => n + b.text.split(/\s+/).length, 0); return Math.min(22000, 6000 + words * 170); };
+  function schedule(k = current) { clearTimeout(timer); if (walking && k < sections.length - 1) timer = setTimeout(() => { go(k + 1); schedule(k + 1); }, dwell(k)); }
+  function setWalk(on) { walking = on; walk.setAttribute('aria-pressed', String(on)); walk.textContent = on ? 'Walkthrough ■ stop' : 'Walkthrough ▶ play'; schedule(); }
+  function stopWalk() { if (walking) setWalk(false); }
+  walk.addEventListener('click', () => setWalk(!walking));
+  addEventListener('wheel', stopWalk, { passive: true });
+  addEventListener('touchstart', stopWalk, { passive: true });
+  addEventListener('keydown', e => { if (e.target !== walk) stopWalk(); });
+  setCurrent(0); setWalk(walking);
   document.body.dataset.ready = 'true';
 })();
