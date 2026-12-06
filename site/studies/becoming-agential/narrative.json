@@ -97,6 +97,7 @@
     },
     {
       "label": "SIGNAL", "slides": [17, 19],
+      "loops": [{ "src": "signal-midi", "c": 5, "s": 4, "t": "66%", "alt": "Screen recording: the plant's MIDI arriving in TouchDesigner" }],
       "images": ["signal-diagram"], "alt": ["Signal collection: the plant's biodata device, MIDI, signal processing into TouchDesigner"],
       "focus": { "c": 5, "s": 8, "t": "20%" },
       "blocks": [
@@ -107,12 +108,13 @@
     },
     {
       "label": "ROBOT BEHAVIOR", "slides": [18, 20, 21, 22, 24],
+      "loops": [{ "src": "robot-code", "c": 1, "s": 5, "t": "58%", "alt": "Screen recording: TouchDesigner sending position messages" }, { "src": "robot-websocket", "c": 7, "s": 5, "t": "58%", "alt": "Screen recording: the websocket server on the arm receiving messages" }],
       "images": ["photo-screen"], "alt": ["The robotic arm beside the screen running its control software"],
-      "focus": { "c": 8, "s": 4, "t": "6%" },
+      "focus": { "c": 8, "s": 3, "t": "4%" },
       "blocks": [
         { "c": 1, "s": 5, "t": "10%", "kind": "head", "text": "TOUCHDESIGNER | ROBOT BEHAVIOR\nSENDING POSITION MESSAGES TO ROBOTIC ARM" },
         { "c": 1, "s": 5, "t": "26%", "kind": "prose", "text": "TouchDesigner sends position messages to a websocket server on the arm, in real-time communication over the local wifi network." },
-        { "c": 1, "s": 5, "t": "46%", "kind": "ref", "text": "C2 | LOW STRING PLUCKING POSITIONS\nTHE MESSAGES RUN IN THE LOG AT RIGHT →" }
+        { "c": 1, "s": 5, "t": "42%", "kind": "ref", "text": "C2 | LOW STRING PLUCKING POSITIONS\nTHE MESSAGES RUN IN THE LOG AT RIGHT →" }
       ]
     },
     {

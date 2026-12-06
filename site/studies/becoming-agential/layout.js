@@ -44,6 +44,12 @@
       }
       inner.append(fig);
     }
+    // Screen recordings: silent loops set on the grid, playing only while their chapter is open.
+    (ch?.loops || []).forEach(l => {
+      const f = document.createElement('figure'); f.className = 'focus loop'; place(f, l);
+      const v = document.createElement('video'); Object.assign(v, { src: `assets/${l.src}.mp4`, poster: `assets/rail/${l.src}.jpg`, muted: true, loop: true, playsInline: true, preload: 'none' });
+      v.setAttribute('aria-label', l.alt); v.dataset.loop = ''; f.append(v); inner.append(f);
+    });
     inner.append(...blocks(blockList));
     canvas.append(s); return s;
   }
@@ -70,6 +76,8 @@
     if (prev && !phone() && !reduced) { prev.classList.add('out'); clearTimeout(prev._out); prev._out = setTimeout(() => prev.classList.remove('out'), 520); }
     current = k;
     sections.forEach((s, j) => { s.classList.toggle('in', j === k); s.toggleAttribute('inert', !phone() && j !== k); });
+    sections.forEach((s, j) => s.querySelectorAll('video[data-loop]').forEach(v => { if (j === k && !reduced) v.play().catch(() => {}); else v.pause(); }));
+    sections.forEach((s, j) => { if (j !== k) s.querySelectorAll('video:not([data-loop])').forEach(v => v.pause()); });
     rail.classList.toggle('selecting', k > 0);
     thumbs.forEach((t, j) => { const on = j === k - 1; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
     if (k > 0) { const t = thumbs[k - 1]; rail.scrollTo({ top: t.offsetTop - rail.clientHeight / 2 + t.offsetHeight / 2, behavior: reduced ? 'auto' : 'smooth' }); }
