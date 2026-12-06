@@ -334,13 +334,22 @@
       if (rand() < .25 && marks.length < 3) marks.push({ id, ch: JIANZI[Math.floor(rand() * JIANZI.length)], born: clock, life: 7000 + rand() * 6000, dx: 8 + rand() * 14, dy: -10 - rand() * 14 });
     } }
     for (const b of boxes) {
-      // Acquiring: for its first moments a box hunts — larger, twitching — then tightens onto the feature,
-      // with an occasional small twitch after.
+      // A detector is never sure: each frame its edges land a pixel or two apart and the box breathes; now and then
+      // it loses the feature for a frame or two (a blink), or slips up or down and settles back. On first acquiring
+      // it hunts larger and wilder before tightening.
       const age = clock - b.born, hunt = Math.max(0, 1 - age / 900), tick = Math.floor(clock / 70);
-      const tw = hunt > 0 || (tick + b.id.length) % 47 === 0 ? 1 : 0, jr = (k) => (Math.sin((tick + k) * 12.9898 + b.W) * 43758.5453 % 1);
-      const grow = 1 + hunt * .35, jx = tw * (jr(1) * (2 + hunt * 9)), jy = tw * (jr(2) * (2 + hunt * 7));
-      const q = onScreen.get(b.id), BW = b.W * grow, BH = b.H * grow, X0 = ox + q.sx - BW * b.ax + jx, Y0 = oy + q.sy - BH * b.ay + jy;
+      const jr = k => { const v = Math.sin((tick + k * 31.7) * 12.9898 + b.W * 78.233) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };
+      const slow = k => { const t = clock / 260 + k * 3.1 + b.W, i = Math.floor(t), f = t - i, n = x => { const v = Math.sin(x * 12.9898 + b.H * 4.1) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; }; return n(i) + (n(i + 1) - n(i)) * f * f * (3 - 2 * f); };
+      const lost = hunt === 0 && jr(9) > .93 - (jr(10) > .6 ? .05 : 0);           // ~4–6% of frames: drops out
+      if (lost) continue;
+      const slip = jr(11) > .9 ? jr(12) * 9 : 0;                                    // a sudden vertical slip, one frame
+      const grow = 1 + hunt * .35 + slow(4) * .04;
+      const e = (k, a) => jr(k) * (a + hunt * 8);                                     // independent edge jitter
+      const q = onScreen.get(b.id), BW0 = b.W * grow, BH0 = b.H * grow;
+      const X0 = ox + q.sx - BW0 * b.ax + e(1, 1.2), Y0 = oy + q.sy - BH0 * b.ay + e(2, 1.2) + slow(5) * 3 + slip;
+      const BW = BW0 + e(3, 1.6), BH = BH0 + e(4, 1.6);
       c.strokeStyle = 'rgba(20,24,20,.78)'; c.lineWidth = .6; c.strokeRect(X0, Y0, BW, BH);
+      if (jr(13) > .95) { c.strokeStyle = 'rgba(20,24,20,.35)'; c.strokeRect(X0 + jr(14) * 4, Y0 + jr(15) * 6, BW, BH); } // ghost of the last fix
       c.fillStyle = 'rgba(20,24,20,.8)'; c.fillRect(ox + q.sx - 1, oy + q.sy - 1, 2, 2);
       if (b.word >= 0 && wide) {
         // A title bar inside the box with a phrase from the project, and two quieter lines beneath.

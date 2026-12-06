@@ -18,15 +18,15 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 
 .field{position:relative;z-index:1}
 .spine{position:fixed;left:18px;bottom:28px;margin:0;transform:rotate(-90deg);transform-origin:left bottom;translate:12px 0;white-space:nowrap;font:9px var(--sans);letter-spacing:.04em;text-transform:uppercase;z-index:2}
-.accent{position:fixed;left:22px;top:52%;width:62px;border-top:1px solid var(--accent);z-index:2}
 .dots{position:fixed;inset:14px var(--right) 14px 22px;pointer-events:none;z-index:1;
   background:radial-gradient(circle,var(--hair) 1.2px,transparent 1.6px) 0 0/calc(100% / 6) 3px repeat-x,
              radial-gradient(circle,var(--hair) 1.2px,transparent 1.6px) 0 100%/calc(100% / 6) 3px repeat-x}
+.sound{position:fixed;top:22px;left:330px;font:9px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);z-index:3;background:none;border:0;padding:0;cursor:pointer}
 .walk{position:fixed;top:22px;left:190px;font:9px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);z-index:3}
 .motion{position:fixed;top:22px;left:64px;font:9px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);z-index:3}
 
 /* Chapters change in place, one at a time, in order. */
-.canvas{position:fixed;top:0;bottom:0;left:64px;right:var(--right);z-index:1}
+.canvas{position:fixed;top:0;bottom:0;left:calc(64px + 3vw);right:var(--right);z-index:1}
 .chapter{position:absolute;inset:0;visibility:hidden}
 .chapter.in{visibility:visible}
 .inner{position:absolute;inset:48px 0 40px}
@@ -67,6 +67,12 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 .part img{display:block;height:var(--h);width:auto;max-width:100%;object-fit:contain;object-position:left bottom}
 .part figcaption{margin-top:6px;font:400 clamp(9px,.65vw,11px)/1.3 var(--mono);letter-spacing:.04em;color:var(--muted)}
 .chapter:has(.part.lit) .part:not(.lit){opacity:.42}
+.focus.lineup{--u:.42svh;display:flex;align-items:flex-end;gap:28px}
+.lineup .part{margin:0;min-width:0}
+.lineup .part img{height:auto;width:100%;max-width:none}
+.lineup .part figcaption{white-space:pre;height:2.6em}
+.chapter .focus video,.chapter .extra video,.chapter .stack video{filter:saturate(1.001)}
+.focus.extra video{max-height:34svh}
 .thumb img[src$=".png"]{object-fit:contain;background:var(--paper);padding:8px}
 .steps{position:absolute;left:0;right:0;top:0;bottom:18%;pointer-events:none;z-index:1}
 .steps span{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.74)}
