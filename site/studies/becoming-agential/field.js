@@ -3,20 +3,23 @@
 // (lower ground forward, pale distance back); it is not measured terrain or plant data.
 (() => {
   const stage = document.querySelector('#stage');
-  const plate = document.querySelector('.plate');
+  // As a backdrop the landscape is quiet: lighter, untracked, behind whatever is laid over it.
+  const backdrop = stage.dataset.mode === 'backdrop';
+  const plate = stage.closest('.plate') || stage.parentElement;
   const img = stage.querySelector('.stage-fallback');
-  const overlay = document.querySelector('.overlay');
-  const octx = overlay.getContext('2d');
-  const feed = document.querySelector('.feed');
+  const overlay = backdrop ? null : document.querySelector('.overlay');
+  const octx = overlay?.getContext('2d');
+  const feed = document.querySelector('.feed') || { scrollTop: 0, scrollHeight: 0 };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = reduced.matches;
   const motionButton = document.querySelector('#motion');
   const syncMotion = () => {
     document.body.classList.toggle('motion-paused', paused);
+    if (!motionButton) return;
     motionButton.textContent = paused ? 'Resume motion' : 'Pause motion';
     motionButton.setAttribute('aria-pressed', String(paused));
   };
-  motionButton.addEventListener('click', () => { paused = !paused; syncMotion(); });
+  motionButton?.addEventListener('click', () => { paused = !paused; syncMotion(); });
   reduced.addEventListener('change', e => { paused = e.matches; syncMotion(); });
   syncMotion();
 
@@ -104,7 +107,7 @@
       return { id: b + 1, x0: (u0 - .5) * 2 * aspect, x1: (u1 - .5) * 2 * aspect, y0: (.5 - v1) * 2, y1: (.5 - v0) * 2, z, conf: Math.min(.99, .55 + mass / (perCell * cells.length) * .2), cells: cells.length, mass };
     }).sort((a, b) => b.mass - a.mass).map((b, k) => ({ ...b, id: k + 1 }));
     cloud = { pos: new Float32Array(pos), shade: new Float32Array(shade), color: new Float32Array(color), lines: new Uint32Array(lines), count: pos.length / 3 };
-    document.querySelector('#readout-points').textContent = `PTS ${cloud.count.toLocaleString('en-US')}`;
+    const pts = document.querySelector('#readout-points'); if (pts) pts.textContent = `PTS ${cloud.count.toLocaleString('en-US')}`;
     upload();
   }
 
@@ -118,9 +121,9 @@
   p.x-=uPan;float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);p=vec3(p.x,p.y*cp-p.z*sp,p.y*sp+p.z*cp);
   p.x+=sin(aPos.y*37.+uPulse*9.)*uPulse*.008*aShade.y;float f=3.2/(3.2-p.z);gl_Position=vec4(p.x*f*uScale/uAspect,p.y*f*uScale+uLift,-p.z*.2,1.);
   float size=aColor.w>.5?3.2+aShade.z*40.:(.7+aShade.x*1.05)*(1.-aShade.y*.2);gl_PointSize=uDpr*uSize*size*f;vShade=aShade;vColor=aColor;vDepth=p.z;}`;
-  const fs = `precision mediump float;varying vec4 vShade;varying vec4 vColor;varying float vDepth;uniform float uLines,uO;
+  const fs = `precision mediump float;varying vec4 vShade;varying vec4 vColor;varying float vDepth;uniform float uLines,uO,uBack;
   void main(){float ink=vShade.x;float near=clamp(.8+vDepth*.4,.45,1.)*smoothstep(0.,uO,vShade.z)*smoothstep(0.,uO,1.-vShade.z);
-  if(uLines>.5){gl_FragColor=vec4(.13,.2,.16,.14*near*ink);return;}
+  if(uLines>.5){gl_FragColor=vec4(.13,.2,.16,.14*near*ink*(1.-uBack*.6));return;}
   float d=distance(gl_PointCoord,vec2(.5));if(d>.5&&vColor.w<.5)discard;if(vColor.w>1.5&&d>.5)discard;
   vec3 src=vColor.rgb;float g=dot(src,vec3(.3,.59,.11));vec3 wash=clamp(mix(vec3(g),src,3.)*1.45,0.,1.);
   if(vColor.w>1.5){gl_FragColor=vec4(wash,(.5-d)*.16*(.4+ink));return;}
@@ -128,12 +131,14 @@
   vec3 ink3=mix(vec3(.5,.53,.47),vec3(.06,.09,.07),smoothstep(.1,.7,ink));
   vec3 tree=vec3(.13,.32,.17);ink3=mix(ink3,tree,smoothstep(.1,.5,vShade.y)*.9);
   vec3 col=mix(ink3,wash,(.1+(1.-ink)*.25)*(1.-vShade.y*.7));
-  gl_FragColor=vec4(col,(.2+ink*.7+vShade.y*.15)*near*(1.-.4*smoothstep(.75,1.,vShade.w)));}`;
+  float a=(.2+ink*.7+vShade.y*.15)*near*(1.-.4*smoothstep(.75,1.,vShade.w));
+  if(uBack>.5){col=mix(col,vec3(.72,.75,.71),.45);a*=.42*(1.-.5*smoothstep(.35,.8,ink));}
+  gl_FragColor=vec4(col,a);}`;
   function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
   const prog = gl.createProgram();
   gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog);
   const U = name => gl.getUniformLocation(prog, name);
-  const u = Object.fromEntries(['Pan', 'Yaw', 'Pitch', 'Scale', 'Aspect', 'Dpr', 'Pulse', 'Lines', 'Lift', 'Time', 'Span', 'Size', 'Tile', 'Mir', 'O'].map(n => [n, U('u' + n)]));
+  const u = Object.fromEntries(['Pan', 'Yaw', 'Pitch', 'Scale', 'Aspect', 'Dpr', 'Pulse', 'Lines', 'Lift', 'Time', 'Span', 'Size', 'Tile', 'Mir', 'O', 'Back'].map(n => [n, U('u' + n)]));
   const posBuf = gl.createBuffer(), shadeBuf = gl.createBuffer(), colorBuf = gl.createBuffer(), lineBuf = gl.createBuffer();
   function upload() {
     gl.bindBuffer(gl.ARRAY_BUFFER, posBuf); gl.bufferData(gl.ARRAY_BUFFER, cloud.pos, gl.STATIC_DRAW);
@@ -156,13 +161,14 @@
   window.addEventListener('signal-burst', () => { pulse = 1; feed.scrollTop = feed.scrollHeight; });
   feed.scrollTop = feed.scrollHeight;
 
-  // The scroll repeats without end: each copy overlaps the next, its end dissolving into its beginning.
-  const SPEED = .04, OVERLAP = .14; // world units per second; share of the scroll's width that cross-fades
-  const tileOf = k => ({ x: k * 2 * aspect * (1 - OVERLAP), mir: false });
+  // One panorama, travelled slowly from end to end and back: no copies, so no joins.
+  const CROSSING = 90000; // one left-to-right pass, in milliseconds
   function view(w, h) {
     const scale = .78 * (1 + Math.sin(clock / 17000) * .05);
+    const half = (w / h) / scale * .92, span = Math.max(0, aspect - half);
+    const s = (clock % (CROSSING * 2)) / CROSSING, travel = s < 1 ? s : 2 - s, eased = travel * travel * (3 - 2 * travel);
     return {
-      pan: clock / 1000 * SPEED + pointer.sx * .15,
+      pan: -span + eased * span * 2 + pointer.sx * .15,
       yaw: Math.sin(clock / 9500) * .1 + pointer.sx * .05, // the slight turn in and out
       pitch: .04 + Math.sin(clock / 13000) * .03 + pointer.sy * .03,
       scale, lift: .02,
@@ -189,20 +195,21 @@
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     const v = view(w, h);
-    gl.uniform1f(u.Pan, v.pan); gl.uniform1f(u.Yaw, v.yaw); gl.uniform1f(u.Pitch, v.pitch); gl.uniform1f(u.Scale, v.scale); gl.uniform1f(u.Aspect, w / h); gl.uniform1f(u.Dpr, dpr); gl.uniform1f(u.Pulse, pulse); gl.uniform1f(u.Lift, v.lift); gl.uniform1f(u.Time, clock / 1000); gl.uniform1f(u.Span, aspect); gl.uniform1f(u.Size, Math.max(1, h / 700)); gl.uniform1f(u.O, OVERLAP);
-    const step = 2 * aspect * (1 - OVERLAP), reach = (w / h) / v.scale * 1.5 + aspect, k0 = Math.round((v.pan - reach) / step), k1 = Math.round((v.pan + reach) / step), tiles = [];
-    for (let k = k0; k <= k1; k++) {
-      const t = tileOf(k); tiles.push({ k, ...t });
+    gl.uniform1f(u.Pan, v.pan); gl.uniform1f(u.Yaw, v.yaw); gl.uniform1f(u.Pitch, v.pitch); gl.uniform1f(u.Scale, v.scale); gl.uniform1f(u.Aspect, w / h); gl.uniform1f(u.Dpr, dpr); gl.uniform1f(u.Pulse, pulse); gl.uniform1f(u.Lift, v.lift); gl.uniform1f(u.Time, clock / 1000); gl.uniform1f(u.Span, aspect); gl.uniform1f(u.Size, Math.max(1, h / 700)); gl.uniform1f(u.O, .0001); gl.uniform1f(u.Back, backdrop ? 1 : 0);
+    const tiles = [];
+    for (const t of [{ k: 0, x: 0, mir: false }]) {
+      tiles.push(t);
       gl.uniform1f(u.Tile, t.x); gl.uniform1f(u.Mir, t.mir ? 1 : 0);
       if (uintIndex) { gl.uniform1f(u.Lines, 1); gl.drawElements(gl.LINES, cloud.lines.length, gl.UNSIGNED_INT, 0); }
       gl.uniform1f(u.Lines, 0); gl.drawArrays(gl.POINTS, 0, cloud.count);
     }
-    drawTracking(v, w, h, tiles);
+    if (overlay) drawTracking(v, w, h, tiles);
+    plate.dataset.frame = String(Math.round(clock));
   }
 
   // As in the reference: hairline boxes of many sizes cluster on the subject in view.
   // Boxes ride with their features, then vanish and new ones appear.
-  const boxes = [];
+  const boxes = []; let nextSpawn = 0;
   let seed = 7;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   function drawTracking(v, w, h, tiles) {
@@ -217,29 +224,31 @@
     c.stroke();
 
     const onScreen = new Map();
-    for (const t of tiles) for (const q of candidates) { const cu = q.p[0] / (2 * aspect) + .5; if (cu < OVERLAP || cu > 1 - OVERLAP) continue; const p = project([t.x + (t.mir ? -q.p[0] : q.p[0]), q.p[1], q.p[2]], v, w, h); if (p.x > 0 && p.x < w && p.y > 0 && p.y < h) onScreen.set(`${t.k}:${q.id}`, { sx: p.x, sy: p.y }); }
+    for (const t of tiles) for (const q of candidates) { const p = project([t.x + (t.mir ? -q.p[0] : q.p[0]), q.p[1], q.p[2]], v, w, h); if (p.x > 0 && p.x < w && p.y > 0 && p.y < h) onScreen.set(`${t.k}:${q.id}`, { sx: p.x, sy: p.y }); }
     // The subject: the dense ink nearest the centre of the view.
     const all = [...onScreen.entries()];
     const subject = all.filter(([, q]) => Math.abs(q.sx - w / 2) < w * .2 && q.sy > h * .12 && q.sy < h * .88);
     const pool = subject.length > 5 ? subject : all;
 
     for (let i = boxes.length - 1; i >= 0; i--) if (clock - boxes[i].born > boxes[i].life || !onScreen.has(boxes[i].id)) boxes.splice(i, 1);
-    const want = wide ? 16 : 7;
-    for (let n = 0; boxes.length < want && pool.length && n < 3; n++) {
-      if (rand() > .35) break; // appear a few at a time
+    const want = wide ? 9 : 4;
+    // Boxes hold for several seconds, fading in and out; a new one comes in only now and then.
+    if (clock < nextSpawn) { /* wait */ } else
+    { nextSpawn = clock + 600 + rand() * 1400;
+      if (boxes.length < want && pool.length) {
       const [id] = rand() < .8 ? pool[Math.floor(rand() * pool.length)] : all[Math.floor(rand() * all.length)];
       const W = 22 + Math.pow(rand(), 1.6) * 150, H = W * (.55 + rand() * .9);
-      boxes.push({ id, W, H, ax: rand(), ay: rand(), born: clock, life: 500 + rand() * 2600, tag: rand() < .6 ? `T-${String(100 + Math.floor(rand() * 900))}  ${(.6 + rand() * .39).toFixed(2)}` : null });
-    }
-    const line = (x, y, W, H) => {
-      c.strokeStyle = 'rgba(20,24,20,.8)'; c.lineWidth = .5; c.strokeRect(x, y, W, H);
-    };
+      boxes.push({ id, W, H, ax: rand(), ay: rand(), born: clock, life: 4500 + rand() * 5500, tag: rand() < .6 ? `T-${String(100 + Math.floor(rand() * 900))}  ${(.6 + rand() * .39).toFixed(2)}` : null });
+    } }
     for (const b of boxes) {
       const q = onScreen.get(b.id), X0 = ox + q.sx - b.W * b.ax, Y0 = oy + q.sy - b.H * b.ay;
-      line(X0, Y0, b.W, b.H);
-      c.fillStyle = 'rgba(20,24,20,.9)'; c.fillRect(ox + q.sx - 1.5, oy + q.sy - 1.5, 3, 3);
-      if (b.tag && wide) { const tw = c.measureText(b.tag).width + 6; c.fillStyle = 'rgba(20,24,20,.88)'; c.fillRect(X0, Y0 - 11, tw, 10); c.fillStyle = '#eeeee8'; c.fillText(b.tag, X0 + 3, Y0 - 3); }
+      const age = clock - b.born, a = Math.min(1, age / 600, (b.life - age) / 800);
+      c.globalAlpha = Math.max(0, a);
+      c.strokeStyle = 'rgba(20,24,20,.45)'; c.lineWidth = .5; c.strokeRect(X0, Y0, b.W, b.H);
+      c.fillStyle = 'rgba(20,24,20,.55)'; c.fillRect(ox + q.sx - 1, oy + q.sy - 1, 2, 2);
+      if (b.tag && wide) { const tw = c.measureText(b.tag).width + 6; c.fillStyle = 'rgba(20,24,20,.6)'; c.fillRect(X0, Y0 - 11, tw, 10); c.fillStyle = '#eeeee8'; c.fillText(b.tag, X0 + 3, Y0 - 3); }
     }
+    c.globalAlpha = 1;
     const tracks = { length: boxes.length }, squares = 0;
     c.restore();
 
