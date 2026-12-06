@@ -215,23 +215,23 @@
   // Wear: a tile of abrasion and small scuffs, jumping to a new random offset each beat, never scrolling.
   const wear = (() => {
     const g = document.createElement('canvas'); g.width = g.height = 512; const x = g.getContext('2d');
-    for (let i = 0; i < 70; i++) { // short nicks and scuffs in any direction; no runs of parallel lines
-      const X = rnd(0, 512), Y = rnd(0, 512), L = rnd(2, 14), t = rnd(0, Math.PI);
+    for (let i = 0; i < 170; i++) { // short nicks and scuffs in any direction; no runs of parallel lines
+      const X = rnd(0, 512), Y = rnd(0, 512), L = rnd(2, 22), t = rnd(0, Math.PI);
       x.strokeStyle = Math.random() < .5 ? `rgba(255,255,250,${rnd(.15, .45)})` : `rgba(16,18,16,${rnd(.08, .28)})`; x.lineWidth = rnd(.3, .8);
       x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(t) * L, Y + Math.sin(t) * L); x.stroke();
     }
-    for (let i = 0; i < 700; i++) { x.fillStyle = Math.random() < .4 ? `rgba(255,255,250,${rnd(.2, .5)})` : `rgba(16,18,16,${rnd(.05, .3)})`; x.fillRect(rnd(0, 512), rnd(0, 512), rnd(.5, 1.8), rnd(.5, 1.8)); } // abrasion
+    for (let i = 0; i < 1500; i++) { x.fillStyle = Math.random() < .4 ? `rgba(255,255,250,${rnd(.2, .5)})` : `rgba(16,18,16,${rnd(.05, .3)})`; x.fillRect(rnd(0, 512), rnd(0, 512), rnd(.5, 1.8), rnd(.5, 1.8)); } // abrasion
     return fctx.createPattern(g, 'repeat');
   })();
   function grit(w, h) {
-    const out = [], n = Math.random() < .3 ? 0 : Math.floor(rnd(2, 9));
+    const out = [], n = Math.floor(rnd(4, 16));
     for (let i = 0; i < n; i++) { // an irregular fleck: a few joined points, not a round dot
       const x = rnd(0, w), y = rnd(0, h), r = rnd(.6, 3.2), pts = [];
       for (let k = 0; k < 6; k++) { const t = k / 6 * Math.PI * 2; pts.push([x + Math.cos(t) * r * rnd(.4, 1.4), y + Math.sin(t) * r * rnd(.4, 1.4)]); }
       out.push({ kind: 'fleck', pts, a: rnd(.35, .8), light: Math.random() < .3 });
     }
-    if (Math.random() < .35) { const x = rnd(0, w), y = rnd(0, h), L = rnd(8, 26), t = rnd(0, Math.PI); out.push({ kind: 'nick', x, y, x2: x + Math.cos(t) * L, y2: y + Math.sin(t) * L, a: rnd(.3, .6) }); }
-    if (Math.random() < .12) { const x = rnd(0, w), y = rnd(0, h), L = rnd(30, 90), t = rnd(0, Math.PI * 2), b = rnd(-25, 25); out.push({ kind: 'hair', x, y, cx: x + Math.cos(t) * L / 2 + b, cy: y + Math.sin(t) * L / 2 - b, x2: x + Math.cos(t) * L, y2: y + Math.sin(t) * L, a: rnd(.4, .7) }); }
+    for (let m = Math.floor(rnd(0, 4)); m > 0; m--) { const x = rnd(0, w), y = rnd(0, h), L = rnd(8, 30), t = rnd(0, Math.PI); out.push({ kind: 'nick', x, y, x2: x + Math.cos(t) * L, y2: y + Math.sin(t) * L, a: rnd(.3, .6) }); }
+    if (Math.random() < .3) { const x = rnd(0, w), y = rnd(0, h), L = rnd(30, 110), t = rnd(0, Math.PI * 2), b = rnd(-25, 25); out.push({ kind: 'hair', x, y, cx: x + Math.cos(t) * L / 2 + b, cy: y + Math.sin(t) * L / 2 - b, x2: x + Math.cos(t) * L, y2: y + Math.sin(t) * L, a: rnd(.4, .7) }); }
     return out;
   }
   // Hairline crosshairs: small registration marks that hold their place and step now and then.
@@ -243,11 +243,11 @@
     c.globalAlpha = backdrop ? .4 : .55; c.fillStyle = grains[Math.floor(clock / 83) % 4]; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
     const b = Math.floor(clock / 83);
     const ow = Math.sin(b * 12.9898) * 43758.5453, oh = Math.sin(b * 78.233) * 12345.678;
-    c.save(); c.translate((ow - Math.floor(ow)) * 512, (oh - Math.floor(oh)) * 512); c.globalAlpha = backdrop ? .5 : .65; c.fillStyle = wear; c.fillRect(-512, -1024, w + 1024, h + 2048); c.restore(); c.globalAlpha = 1;
+    c.save(); c.translate((ow - Math.floor(ow)) * 512, (oh - Math.floor(oh)) * 512); c.globalAlpha = backdrop ? .75 : .85; c.fillStyle = wear; c.fillRect(-512, -1024, w + 1024, h + 2048); c.restore(); c.globalAlpha = 1;
     if (b !== beat) {
       beat = b; dirt = grit(w, h);
       scratches = scratches.filter(t => --t.left > 0);
-      if (scratches.length < 3 && Math.random() < .03) scratches.push({ x: rnd(.05, .95) * w, a: rnd(.18, .4), light: Math.random() < .6, left: Math.floor(rnd(20, 90)) });
+      if (scratches.length < 4 && Math.random() < .07) scratches.push({ x: rnd(.05, .95) * w, a: rnd(.18, .4), light: Math.random() < .6, left: Math.floor(rnd(20, 90)) });
       for (const t of scratches) { t.x += rnd(-1.2, 1.2); t.on = Math.random() < .85; }
     }
     for (const d of dirt) {
