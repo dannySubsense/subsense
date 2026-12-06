@@ -89,12 +89,6 @@
     b.addEventListener('click', () => { stopWalk(); go(i + 1); });
     rail.append(b); return b;
   });
-  // 00, the opening: a title card at the head of the rail, so the rail counts 00–11 like the counter.
-  const cover = document.createElement('button');
-  cover.className = 'thumb cover'; cover.type = 'button'; cover.setAttribute('aria-label', '00: Becoming Agential');
-  cover.innerHTML = '<span class="n" aria-hidden="true">00</span><span class="card" aria-hidden="true">BECOMING AGENTIAL<br>REORIENTING AGENCY</span>';
-  cover.addEventListener('click', () => { stopWalk(); go(0); });
-  rail.prepend(cover); thumbs.unshift(cover);
 
   // The current chapter is shown; the rail follows. On a phone, the chapter filling most of the screen is current.
   let current = -1;
@@ -112,13 +106,13 @@
       v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
     }));
     rail.classList.add('selecting');
-    thumbs.forEach((t, j) => { const on = j === k; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
-    { const t = thumbs[k]; rail.scrollTo({ top: t.offsetTop - rail.clientHeight / 2 + t.offsetHeight / 2, behavior: reduced ? 'auto' : 'smooth' }); }
+    thumbs.forEach((t, j) => { const on = j === k - 1; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
+    if (k > 0) { const t = thumbs[k - 1]; rail.scrollTo({ top: t.offsetTop - rail.clientHeight / 2 + t.offsetHeight / 2, behavior: reduced ? 'auto' : 'smooth' }); }
     stepper = 0; sections[k]?.querySelectorAll('.cell').forEach((c, j) => c.classList.toggle('lit', j === 0));
     if (sections[k]?.stop) showStop(sections[k], 0);
     if (sections[k]?.parts) sections[k].parts.forEach((e, j) => e.classList.toggle('lit', j === 0));
     if (sections[k]?.steps) [...sections[k].steps.children].forEach((e, j) => e.classList.toggle('lit', j === 0));
-    count.textContent = k > 0 ? `${pad(k)} / ${total}  ${chapters[k - 1].label}` : `00 / ${total}`;
+    count.textContent = k > 0 ? `${pad(k)} / ${total}  ${chapters[k - 1].label}` : '';
   }
   const ratios = new Map();
   const io = new IntersectionObserver(entries => {
