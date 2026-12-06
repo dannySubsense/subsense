@@ -58,6 +58,8 @@
       colStart[x] = pos.length / 3;
       for (let y = 1; y < rows - 1; y++) {
         const i = y * cols + x, u = x / (cols - 1), v = y / (rows - 1);
+        if (spec.masks?.some(([u0, v0, u1, v1]) => u >= u0 && u <= u1 && v >= v0 && v <= v1)) continue;
+        if (spec.seals && px[i * 4] > px[i * 4 + 1] * 1.25 && px[i * 4] > px[i * 4 + 2] * 1.45) continue;
         const contrast = Math.max(0, bgl[i] - lum[i]);
         const tone = spec.contrastOnly ? Math.min(1, contrast * 6) : Math.min(1, Math.max(0, (light - lum[i]) / (light - dark)));
         const ink = Math.min(1, Math.pow(tone, 2) * 1.05 + contrast * 2.5);
@@ -89,25 +91,33 @@
     done();
   }
 
-  // Foreground: trees sampled at full resolution, ink only, from a crop of another painting.
-  function buildForeground(image, spec) {
-    const { px, lum, cols, rows, N } = sample(image, spec.crop, spec.cols), bgl = blur(lum, cols, rows, 9);
+  // Foreground: trees sampled at full resolution. Ink edges stay dark; the body of trunks, rocks
+  // and foliage is filled with shaded points in its own colour, lighter parts standing forward.
+  function buildForeground(image, spec, fi) {
+    const { px, lum, cols, rows } = sample(image, spec.crop, spec.cols), bgl = blur(lum, cols, rows, 9);
     const pos = [], shade = [], color = [], cand = [], H = spec.height, W = H * cols / rows;
+    let r = fi * 977 + 13; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
     for (let y = 1; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) {
       const i = y * cols + x, cu = x / (cols - 1), cv = y / (rows - 1);
-      if (px[i * 4 + 3] < 140 || spec.skip?.(cu, cv)) continue;
-      const contrast = bgl[i] - lum[i], ink = Math.min(1, Math.max(0, (contrast - .045) * 7) + Math.max(0, .3 - lum[i]) * 1.2 * (spec.absolute || 0));
-      if (ink < .12) continue;
-      const lx = (cu - .5) * W, ly = -1.02 + (1 - cv) * H, z = spec.z + ink * .05;
+      if (spec.skip?.(cu, cv)) continue;
+      const contrast = bgl[i] - lum[i], ink = Math.min(1, Math.max(0, (contrast - .045) * 7));
+      const [lo, hi] = spec.fill, fill = lum[i] > lo && lum[i] < hi ? Math.min(1, (lum[i] - lo) / .08, (hi - lum[i]) / .08) : 0;
       const edge = Math.min(1, cu / .1, (1 - cu) / .1, cv / .18);
-      pos.push(lx, ly, z); shade.push(ink, edge, cu, cv);
-      color.push(px[i * 4] / 255, px[i * 4 + 1] / 255, px[i * 4 + 2] / 255, 2);
-      if (ink > .55 && (x * 13 + y * 7) % 5 === 0) cand.push({ lx, y: ly, z, s: ink });
+      const lx = (cu - .5) * W, ly = -1.02 + (1 - cv) * H;
+      if (ink >= .12) {
+        const z = spec.z + ink * .03;
+        pos.push(lx, ly, z); shade.push(ink, edge, cu, cv); color.push(px[i * 4] / 255, px[i * 4 + 1] / 255, px[i * 4 + 2] / 255, 2);
+        if (ink > .55 && (x * 13 + y * 7) % 5 === 0) cand.push({ lx, y: ly, z, s: ink });
+      } else if (fill > 0 && rnd() < .6 * fill) {
+        const relief = Math.max(-.15, Math.min(.15, lum[i] - bgl[i])); // brighter than its surroundings: nearer
+        pos.push(lx, ly, spec.z + relief * .5); shade.push(Math.max(0, .5 - lum[i]) * .6 + .08, edge, cu, cv);
+        color.push(px[i * 4] / 255, px[i * 4 + 1] / 255, px[i * 4 + 2] / 255, 3);
+      }
     }
     cand.sort((a, b) => b.s - a.s);
     const feats = [];
-    for (const q of cand) { if (feats.every(f => Math.abs(f.lx - q.lx) > .05 || Math.abs(f.y - q.y) > .05)) feats.push({ ...q, size: hash(feats.length + 11) }); if (feats.length > 160) break; }
-    fgs.push({ buf: upload(pos, shade, color), count: pos.length / 3, feats, width: W, tint: spec.tint });
+    for (const q of cand) { if (feats.every(f => Math.abs(f.lx - q.lx) > .05 || Math.abs(f.y - q.y) > .05)) feats.push({ ...q, size: hash(feats.length + 11 + fi * 40) }); if (feats.length > 160) break; }
+    fgs[fi] = { buf: upload(pos, shade, color), count: pos.length / 3, feats, width: W, tint: spec.tint };
     done();
   }
   const BACKGROUND = [
@@ -115,24 +125,27 @@
     { src: 'assets/shanshui-mountain-field-v4.png', crop: [.08, .03, .92, .6], cols: 900, height: 2.3 },
     // The tall cliffs above the player, read by local contrast against their dark ground.
     { src: 'assets/shanshui-open-ink-v3.png', crop: [.3, .02, 1, .62], cols: 760, height: 2.3, contrastOnly: true },
+    // Summer Mountains, without its inscription panel and seals.
+    { src: 'assets/qu-ding-summer-mountains.jpg', crop: [0, 0, 1, 1], cols: 1400, height: 2.2, masks: [[.7, 0, 1, .38]], seals: true },
   ];
+  const playerZone = (u, v) => u > .44 && u < .8 && v > .55 && v < .82; // the seated player and his guqin, in crop coordinates
   const FOREGROUND = [
-    // The pine and the seated player, with their rocks and stream.
-    { src: 'assets/shanshui-open-ink-v3.png', crop: [0, .4, .6, .985], cols: 560, height: 1.25, z: .9, tint: .2, skip: (u, v) => u > .66 && v < .5 },
-    // The dense pines along the foot of the mountain field.
-    { src: 'assets/shanshui-mountain-field-v4.png', crop: [0, .58, 1, .975], cols: 760, height: .78, z: .75, tint: .55 },
+    // The pine above the stream, without the player.
+    { src: 'assets/shanshui-open-ink-v3.png', crop: [0, .4, .6, .985], cols: 560, height: 1.25, z: .9, tint: .2, fill: [.5, .8], skip: (u, v) => (u > .66 && v < .5) || playerZone(u, v), weight: 1 },
+    // The same pine with the player: a rare passage.
+    { src: 'assets/shanshui-open-ink-v3.png', crop: [0, .4, .6, .985], cols: 560, height: 1.25, z: .9, tint: .2, fill: [.5, .8], skip: (u, v) => u > .66 && v < .5, rare: true },
   ];
 
   // ---- WebGL ----
   const vs = `attribute vec3 aPos;attribute vec4 aShade;attribute vec4 aColor;
-  uniform float uPan,uYaw,uPitch,uScale,uAspect,uDpr,uPulse,uLift,uTime,uSpan,uSize,uMode,uX,uA,uMir,uWU,uStretch,uS,uF;
+  uniform float uPan,uYaw,uPitch,uScale,uAspect,uDpr,uPulse,uLift,uTime,uSpan,uSize,uMode,uX,uA,uMir,uWU,uStretch,uS,uF,uEl;
   varying vec4 vShade;varying vec4 vColor;varying float vDepth;varying float vFade;
   void main(){vec3 p=aPos;vFade=1.;
   if(uMode<.5){float lu=uMir>.5?(uA+uS-aPos.x):(aPos.x-uA);vFade=smoothstep(-uF,uF,lu)*smoothstep(-uF,uF,uS-lu);
     p.x=uX+lu*uWU;p.y=-1.+(p.y+1.)*uStretch;
     float drift=(1.-aShade.x)*(1.-aShade.y);p.x+=sin(uTime*.45+aPos.y*14.+aPos.x*9.)*.006*drift;p.y+=cos(uTime*.38+aPos.x*33.)*.004*drift;}
   else if(uMode<1.5){p.x=mod(p.x+uTime*aShade.z-uPan+uSpan,2.*uSpan)-uSpan+uPan;p.y+=sin(p.x*2.3+aShade.w+uTime*.25)*.035;p.z+=sin(uTime*.3+aShade.w)*.03;}
-  else{p.x=uX+(uMir>.5?-p.x:p.x);}
+  else{p.x=uX+(uMir>.5?-p.x:p.x)*uEl;p.y=-1.02+(p.y+1.02)*uEl;}
   p.x-=uPan;float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);p=vec3(p.x,p.y*cp-p.z*sp,p.y*sp+p.z*cp);
   p.x+=sin(aPos.y*37.+uPulse*9.)*uPulse*.008*aShade.y;float f=3.2/(3.2-p.z);gl_Position=vec4(p.x*f*uScale/uAspect,p.y*f*uScale+uLift,0.,1.);
   float size=uMode<.5?(.7+aShade.x*1.05)*(1.-aShade.y*.2):uMode<1.5?3.2+aShade.z*40.:.95+aShade.x*.7;
@@ -141,20 +154,18 @@
   void main(){float ink=vShade.x;float near=clamp(.8+vDepth*.4,.45,1.);
   float d=distance(gl_PointCoord,vec2(.5));
   vec3 src=vColor.rgb;float g=dot(src,vec3(.3,.59,.11));vec3 wash=clamp(mix(vec3(g),src,3.)*1.45,0.,1.);
-  if(uMode>1.5){if(d>.5)discard;vec3 c=mix(vec3(.05,.07,.06),src*.75,uTint*(1.-ink*.5));gl_FragColor=vec4(c,(.5+ink*.5)*smoothstep(.5,.35,d)*vShade.y);return;}
+  if(uMode>1.5){if(d>.5)discard;if(vColor.w>2.5){gl_FragColor=vec4(src*.82,(.3+ink*.6)*smoothstep(.5,.3,d)*vShade.y);return;}vec3 c=mix(vec3(.05,.07,.06),src*.75,uTint*(1.-ink*.5));gl_FragColor=vec4(c,(.5+ink*.5)*smoothstep(.5,.35,d)*vShade.y);return;}
   if(uMode>.5){vec2 q=(gl_PointCoord-.5)*vec2(1.,4.);float e=length(q);if(e>.5)discard;gl_FragColor=vec4(vColor.rgb,(.5-e)*.55);return;}
   if(d>.5)discard;
   vec3 ink3=mix(vec3(.5,.53,.47),vec3(.06,.09,.07),smoothstep(.1,.7,ink));
   vec3 tree=vec3(.13,.32,.17);ink3=mix(ink3,tree,smoothstep(.1,.5,vShade.y)*.9);
   vec3 col=mix(ink3,wash,(.1+(1.-ink)*.25)*(1.-vShade.y*.7));
-  // The scroll recedes behind the foreground trees: lighter, and thinner towards its lower edge.
-  col=mix(col,vec3(.6,.64,.6),.12);
-  float a=(.2+ink*.7+vShade.y*.15)*near*.85*(1.-.35*smoothstep(.7,1.,vShade.w));
+  float a=(.2+ink*.7+vShade.y*.15)*near;
   gl_FragColor=vec4(col,a*vFade);}`;
   function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
   const prog = gl.createProgram();
   gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog)); gl.useProgram(prog);
-  const u = Object.fromEntries(['Pan', 'Yaw', 'Pitch', 'Scale', 'Aspect', 'Dpr', 'Pulse', 'Lift', 'Time', 'Span', 'Size', 'Mode', 'X', 'A', 'Mir', 'WU', 'Stretch', 'Tint', 'S', 'F'].map(n => [n, gl.getUniformLocation(prog, 'u' + n)]));
+  const u = Object.fromEntries(['Pan', 'Yaw', 'Pitch', 'Scale', 'Aspect', 'Dpr', 'Pulse', 'Lift', 'Time', 'Span', 'Size', 'Mode', 'X', 'A', 'Mir', 'WU', 'Stretch', 'Tint', 'S', 'F', 'El'].map(n => [n, gl.getUniformLocation(prog, 'u' + n)]));
   const attrs = ['aPos', 'aShade', 'aColor'].map(n => gl.getAttribLocation(prog, n));
   attrs.forEach(a => gl.enableVertexAttribArray(a));
   function upload(pos, shade, color) {
@@ -175,7 +186,15 @@
   // Strip k of the world shows strip id(k) of the scroll, sometimes mirrored, its peaks breathing slowly.
   const stripOf = k => { let id = Math.floor(hash(k) * pool.length); if (id === Math.floor(hash(k - 1) * pool.length)) id = (id + 1) % pool.length; return { ...pool[id], mir: hash(k + .5) < .5 }; };
   const stretchOf = (k, t) => .9 + hash(k + .3) * .2 + Math.sin(t * .09 + k * 1.7) * .05;
-  const foregroundAt = k => hash(k * 1.7 + 9) < .42 ? { e: hash(k + .7) < .55 ? 0 : 1, mir: hash(k + 2.1) < .5, at: .25 + hash(k + 3.3) * .5 } : null;
+  const common = FOREGROUND.map((f, i) => [i, f.weight || 0]).filter(([, w]) => w), total = common.reduce((n, [, w]) => n + w, 0);
+  const rareAt = k => hash(k * 2.9 + 5) < .1;
+  const foregroundAt = k => {
+    if (hash(k * 1.7 + 9) >= .45) return null;
+    let e = FOREGROUND.findIndex(f => f.rare);
+    let clear = rareAt(k); for (let j = 1; j <= 14 && clear; j++) if (rareAt(k - j)) clear = false;
+    if (!clear) { let t = hash(k + .7) * total; e = common.find(([, w]) => (t -= w) < 0)[0]; }
+    return { e, mir: hash(k + 2.1) < .5, at: .25 + hash(k + 3.3) * .5, scale: .8 + hash(k + 4.4) * .35 };
+  };
 
   // ---- Motion ----
   // ?t=<ms> starts at a given moment.
@@ -236,16 +255,16 @@
     for (let k = k0; k <= k1; k++) {
       const fgAt = foregroundAt(k); if (!fgAt) continue;
       const el = fgs[fgAt.e], X = k * SW + fgAt.at * SW;
-      gl.uniform1f(u.X, X); gl.uniform1f(u.Mir, fgAt.mir ? 1 : 0); gl.uniform1f(u.Tint, el.tint); bind(el.buf); gl.drawArrays(gl.POINTS, 0, el.count);
-      el.feats.forEach((q, i) => visible.push({ key: `f${k}:${i}`, x: X + (fgAt.mir ? -q.lx : q.lx), y: q.y, z: q.z, size: q.size, fg: true }));
+      gl.uniform1f(u.X, X); gl.uniform1f(u.Mir, fgAt.mir ? 1 : 0); gl.uniform1f(u.Tint, el.tint); gl.uniform1f(u.El, fgAt.scale); bind(el.buf); gl.drawArrays(gl.POINTS, 0, el.count);
+      el.feats.forEach((q, i) => visible.push({ key: `f${k}:${i}`, x: X + (fgAt.mir ? -q.lx : q.lx) * fgAt.scale, y: -1.02 + (q.y + 1.02) * fgAt.scale, z: q.z, size: q.size, fg: true }));
     }
     drawTracking(v, w, h, visible);
   }
 
   // ---- Tracking ----
-  // A handful of small trackers. Each locks onto a feature, rides with it, and after a few
-  // seconds slides across to a new one.
-  const slots = [];
+  // As in the reference: hairline boxes of many sizes cluster on the subject in view, with one
+  // large box around it. Boxes ride with their features, then vanish and new ones appear.
+  const boxes = [];
   let seed = 7;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   function drawTracking(v, w, h, visible) {
@@ -254,44 +273,47 @@
     const c = octx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, pr.width, pr.height);
     const ox = sr.left - pr.left, oy = sr.top - pr.top, wide = w > 560;
     c.save(); c.beginPath(); c.rect(ox, oy, w, h); c.clip();
-    c.font = '9px "Courier New",monospace';
+    c.font = '8px "Courier New",monospace';
     c.strokeStyle = 'rgba(37,42,36,.25)'; c.lineWidth = .7; c.beginPath();
     for (let i = 1; i < 32; i++) { const x = ox + w * i / 32, L = i % 8 ? 4 : 9; c.moveTo(x, oy); c.lineTo(x, oy + L); c.moveTo(x, oy + h); c.lineTo(x, oy + h - L); }
     c.stroke();
 
     const onScreen = new Map();
-    for (const q of visible) { const [x, y] = project(q.x, q.y, q.z, v, w, h); if (x > 30 && x < w - 30 && y > 30 && y < h - 34) onScreen.set(q.key, { ...q, sx: x, sy: y }); }
-    const want = wide ? 8 : 4, used = new Set(slots.map(s => s.key)), keys = [...onScreen.keys()];
-    while (slots.length < want) slots.push({ key: null, born: 0, life: 0, fx: w / 2, fy: h / 2, id: 0 });
-    for (const s of slots) {
-      const cur = onScreen.get(s.key);
-      if (!cur || clock - s.born > s.life) {
-        if (!keys.length) { s.key = null; continue; }
-        let pick = null;
-        for (let tries = 0; tries < 12 && !pick; tries++) { const k = keys[Math.floor(rand() * keys.length)]; if (!used.has(k) && (onScreen.get(k).fg || rand() < .55)) pick = k; }
-        if (!pick) continue;
-        used.delete(s.key); used.add(pick);
-        s.fx = cur ? cur.sx : s.key === null ? onScreen.get(pick).sx : s.fx; s.fy = cur ? cur.sy : s.key === null ? onScreen.get(pick).sy : s.fy;
-        s.key = pick; s.born = clock; s.life = 1800 + rand() * 3600; s.id = 100 + Math.floor(rand() * 900);
-      }
+    for (const q of visible) { const [x, y] = project(q.x, q.y, q.z, v, w, h); if (x > 0 && x < w && y > 0 && y < h) onScreen.set(q.key, { ...q, sx: x, sy: y }); }
+    // The subject: the foreground tree nearest the centre, or else the densest stretch around the centre.
+    const fgPts = [...onScreen.values()].filter(q => q.fg);
+    const groups = {}; for (const q of fgPts) (groups[q.key.split(':')[0]] ||= []).push(q);
+    let subject = Object.values(groups).sort((a, b) => Math.abs(a[0].sx - w / 2) - Math.abs(b[0].sx - w / 2))[0];
+    if (!subject || subject.length < 6) subject = [...onScreen.values()].filter(q => Math.abs(q.sx - w / 2) < w * .22 && q.sy > h * .15 && q.sy < h * .85);
+    const pool = subject.length ? subject : [...onScreen.values()];
+
+    for (let i = boxes.length - 1; i >= 0; i--) if (clock - boxes[i].born > boxes[i].life || !onScreen.has(boxes[i].key)) boxes.splice(i, 1);
+    const want = wide ? 16 : 7;
+    for (let n = 0; boxes.length < want && pool.length && n < 3; n++) {
+      if (rand() > .35) break; // appear a few at a time
+      const q = rand() < .8 ? pool[Math.floor(rand() * pool.length)] : [...onScreen.values()][Math.floor(rand() * onScreen.size)];
+      if (!q) break;
+      const W = 22 + Math.pow(rand(), 1.6) * 150, H = W * (.55 + rand() * .9);
+      boxes.push({ key: q.key, W, H, ax: rand(), ay: rand(), born: clock, life: 500 + rand() * 2600, tag: rand() < .3 ? (.6 + rand() * .39).toFixed(2) : null });
     }
-    let shown = 0;
-    for (const s of slots) {
-      const q = onScreen.get(s.key); if (!q) continue;
-      const k = Math.min(1, (clock - s.born) / 320), e = k * k * (3 - 2 * k), x = s.fx + (q.sx - s.fx) * e, y = s.fy + (q.sy - s.fy) * e;
-      if (k >= 1) { s.fx = q.sx; s.fy = q.sy; }
-      const side = (q.fg ? 18 : 12) + q.size * (q.fg ? 40 : 26), W = side * (.85 + (q.size * 7 % 1) * .45), H = side, X0 = ox + x - W / 2, Y0 = oy + y - H / 2, L = Math.min(8, W / 3);
-      const brackets = () => { c.beginPath(); for (const [sx, sy] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const px = X0 + sx * W, py = Y0 + sy * H, dx = sx ? -1 : 1, dy = sy ? -1 : 1; c.moveTo(px, py + dy * L); c.lineTo(px, py); c.lineTo(px + dx * L, py); } c.stroke(); };
-      c.strokeStyle = 'rgba(238,238,232,.85)'; c.lineWidth = 3; c.strokeRect(X0, Y0, W, H); c.lineWidth = 4; brackets();
-      c.strokeStyle = 'rgba(20,24,20,.9)'; c.lineWidth = .8; c.strokeRect(X0, Y0, W, H); c.lineWidth = 1.8; brackets();
-      if (pulse > .5 && s.id % 3 === 0) { c.fillStyle = `rgba(40,80,55,${pulse * .16})`; c.fillRect(X0, Y0, W, H); }
-      if (wide) {
-        const tag = k < 1 ? 'ACQ' : `T-${s.id} ${(.7 + (s.id % 29) / 100 - Math.sin(clock / 500 + s.id) * .01).toFixed(2)}`;
-        c.fillStyle = 'rgba(20,24,20,.9)'; c.fillRect(X0, Y0 - 12, c.measureText(tag).width + 6, 11);
-        c.fillStyle = '#eeeee8'; c.fillText(tag, X0 + 3, Y0 - 4);
-      }
-      shown++;
+    const line = (x, y, W, H) => {
+      c.strokeStyle = 'rgba(238,238,232,.8)'; c.lineWidth = 2.2; c.strokeRect(x, y, W, H);
+      c.strokeStyle = 'rgba(20,24,20,.85)'; c.lineWidth = .8; c.strokeRect(x, y, W, H);
+    };
+    for (const b of boxes) {
+      const q = onScreen.get(b.key), X0 = ox + q.sx - b.W * b.ax, Y0 = oy + q.sy - b.H * b.ay;
+      line(X0, Y0, b.W, b.H);
+      c.fillStyle = 'rgba(20,24,20,.9)'; c.fillRect(ox + q.sx - 1.5, oy + q.sy - 1.5, 3, 3);
+      if (b.tag && wide) { c.fillStyle = 'rgba(20,24,20,.85)'; c.fillText(b.tag, X0 + 2, Y0 - 3); }
     }
+    // One large box around the subject.
+    if (subject.length > 5) {
+      const xs = subject.map(q => q.sx), ys = subject.map(q => q.sy);
+      const X0 = ox + Math.max(4, Math.min(...xs) - 14), Y0 = oy + Math.max(4, Math.min(...ys) - 14), X1 = ox + Math.min(w - 4, Math.max(...xs) + 14), Y1 = oy + Math.min(h - 4, Math.max(...ys) + 14);
+      line(X0, Y0, X1 - X0, Y1 - Y0);
+      if (wide) { c.fillStyle = 'rgba(20,24,20,.85)'; c.fillText(`SUBJ ${String(subject.length).padStart(3, '0')}  ${((X0 + X1) / 2 / w).toFixed(3)} ${((Y0 + Y1) / 2 / h).toFixed(3)}`, X0 + 2, Y0 - 3); }
+    }
+    const shown = boxes.length;
     c.restore();
 
     const tick = Math.floor(clock / 250);
@@ -305,6 +327,6 @@
   }
 
   BACKGROUND.forEach((spec, si) => { const im = new Image(); im.onload = () => buildBackground(im, spec, si); im.src = spec.src; });
-  FOREGROUND.forEach(spec => { const im = new Image(); im.onload = () => buildForeground(im, spec); im.src = spec.src; });
+  FOREGROUND.forEach((spec, fi) => { const im = new Image(); im.onload = () => buildForeground(im, spec, fi); im.src = spec.src; });
   requestAnimationFrame(frame);
 })();
