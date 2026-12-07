@@ -6,7 +6,7 @@ This preserves creative direction and a vocabulary in motion. No public title or
 
 ## Danny’s words
 
-> sytems, environment, sensory, latency, observation, specimens, archive, production, extraction, ....  inspo words. title should feel fragmented, not declaring an answer, or direction, the question is more important than an answer, there is no answer. only new insight synthesis that leads to a new question, new era, new decay, new phase, new assemblies, new conflicts new contentions, new entanglements and new urges to seek new directions, endless escape.
+> sytems, environment, sensory, latency, observation, specimens, archive, production, extraction, ....  inspo words. title should feel fragmented, not declaring an answer, or direction, the question is more important than an answer, there is no answer. only new insight synthesis that leads to a new question, new era, new decay, new phase, new assemblies, new conflicts new contentions, new entanglements and new urges to seek new directions, endless escape. art, curation, assemblage, latency, phase shifts, specimins
 
 ## Vocabulary to keep in circulation
 
