@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 404" width="640" height="404" overflow="visible" role="img" aria-label="Plucking the guqin: the robotic arm programmed for a forward and a backward pluck, positioned at 1 of 7 strings, rotated normal to the guqin body; a third motion mimics a thumb pluck">
   <style>
-    line,path,circle,rect{fill:none;stroke:#141614;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
-    .dot{fill:#141614;stroke:none}
-    text{font-family:'Courier New',monospace;font-size:16px;fill:#141614;letter-spacing:.04em}
+    line,path,circle,rect{fill:none;stroke:#6f736c;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+    .dot{fill:#6f736c;stroke:none}
+    text{font-family:'Courier New',monospace;font-size:16px;fill:#6f736c;letter-spacing:.04em}
     .h{font-weight:700;font-size:17px}
-    .q{fill:#141614}
+    .q{fill:#6f736c}
   </style>
   <!-- heading -->
   <text class="h" x="10" y="20">PLUCKING THE GUQIN</text>
