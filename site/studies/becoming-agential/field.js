@@ -235,7 +235,7 @@
     return out;
   }
   // Hairline crosshairs: small registration marks that hold their place and step now and then.
-  const crosses = Array.from({ length: 7 }, () => ({ x: Math.random(), y: Math.random(), s: rnd(4, 9), next: 0 }));
+  const crosses = Array.from({ length: 12 }, () => ({ x: Math.random(), y: Math.random(), s: rnd(4, 9), next: 0 }));
   function drawFilm(w, h, dt) {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     if (film.width !== Math.round(w * dpr) || film.height !== Math.round(h * dpr)) { film.width = Math.round(w * dpr); film.height = Math.round(h * dpr); }
@@ -299,7 +299,7 @@
   const boxes = [], marks = []; let nextSpawn = 0;
   // Phrases from the project's own vocabulary, and guqin playing marks: yin, nao, shang, xia, and the pluck strokes gou, tiao.
   const VOCAB = ['REORIENTING AGENCY', 'RESPONSE / ANTICIPATION', 'MULTISPECIES ECOLOGIES', 'PLANT / HUMAN / PROSTHETIC ACTOR', 'MOVEMENT / SOUND', 'CONDITIONS OF ENCOUNTER'];
-  const JIANZI = ['吟', '猱', '上', '下', '勾', '挑'];
+  const JIANZI = ['吟', '猱', '上', '下', '勾', '挑', '抹', '剔', '打', '摘', '托', '擘', '綽', '注', '散', '泛', '按'];
   let seed = 7;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   function drawTracking(v, w, h, tiles) {
@@ -331,7 +331,7 @@
       const [id] = rand() < .8 ? pool[Math.floor(rand() * pool.length)] : all[Math.floor(rand() * all.length)];
       const W = 22 + Math.pow(rand(), 1.6) * 150, H = W * (.55 + rand() * .9);
       boxes.push({ id, W, H, ax: rand(), ay: rand(), born: clock, life: 4500 + rand() * 5500, tag: rand() < .6 ? `T-${String(100 + Math.floor(rand() * 900))}  ${(.6 + rand() * .39).toFixed(2)}` : null, word: W > 85 && rand() < .35 ? Math.floor(rand() * VOCAB.length) : -1, coords: rand() < .3 });
-      if (rand() < .25 && marks.length < 3) marks.push({ id, ch: JIANZI[Math.floor(rand() * JIANZI.length)], born: clock, life: 7000 + rand() * 6000, dx: 8 + rand() * 14, dy: -10 - rand() * 14 });
+      if (rand() < .45 && marks.length < 6) marks.push({ id, ch: JIANZI[Math.floor(rand() * JIANZI.length)], born: clock, life: 7000 + rand() * 6000, dx: 8 + rand() * 14, dy: -10 - rand() * 14 });
     } }
     for (const b of boxes) {
       // A detector is never sure: each frame its edges land a pixel or two apart and the box breathes; now and then
