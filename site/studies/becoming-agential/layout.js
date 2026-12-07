@@ -115,6 +115,7 @@
     if (prev && !phone() && !reduced) { prev.classList.add('out'); clearTimeout(prev._out); prev._out = setTimeout(() => prev.classList.remove('out'), 520); }
     current = k; tune(k);
     sections.forEach((s, j) => { s.classList.toggle('in', j === k); s.toggleAttribute('inert', !phone() && j !== k); });
+    sections[k].scrollTop = 0;
     sections.forEach((s, j) => s.querySelectorAll('video[data-loop]').forEach(v => { if (j === k && !reduced) v.play().catch(() => {}); else v.pause(); }));
     // The performance film starts by itself with its sound; where the browser refuses sound without a click, it starts muted.
     sections.forEach((s, j) => s.querySelectorAll('video[data-main]').forEach(v => {
@@ -163,24 +164,29 @@
   function stopWalk() { if (walking) setWalk(false); }
   walk.addEventListener('click', () => setWalk(!walking));
   // The wheel over the rail scrolls the rail only. Over the page, one wheel gesture moves one plate: a step is taken
-  // only after the wheel has been still for a moment, however long the gesture's tail runs.
+  // only after the wheel has been still for a moment, however long the gesture's tail runs. A plate taller than the
+  // page scrolls first; the wheel moves on to the next plate only from its end.
   let wheelQuiet = 0;
+  // Chrome scrolls a plate before the page's own wheel listener runs; a listener on the plate itself runs first and
+  // keeps where the plate stood when the wheel turned.
+  sections.forEach(s => s.addEventListener('wheel', () => { s.wheelTop = s.scrollTop; }, { passive: false }));
+  const scrolls = (dir, top) => { const s = sections[current]; top ??= s.scrollTop; return s.classList.contains('tall') && (dir > 0 ? top + s.clientHeight < s.scrollHeight - 1 : top > 0); };
   addEventListener('wheel', e => {
     stopWalk(); if (phone()) return;
     if (rail.contains(e.target)) { railTouched = performance.now(); return; }
     const now = performance.now(), fresh = now > wheelQuiet; wheelQuiet = now + 260;
-    if (fresh && Math.abs(e.deltaY) >= 4) go(current + (e.deltaY > 0 ? 1 : -1));
+    if (fresh && Math.abs(e.deltaY) >= 4 && !scrolls(e.deltaY > 0 ? 1 : -1, sections[current].wheelTop)) go(current + (e.deltaY > 0 ? 1 : -1));
   }, { passive: true });
   addEventListener('touchstart', stopWalk, { passive: true });
   addEventListener('keydown', e => {
     if (e.target === walk) return; stopWalk(); if (phone()) return;
     const step = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
-    if (step) { e.preventDefault(); go(current + step); } else if (e.key === 'Home') go(0); else if (e.key === 'End') go(sections.length - 1);
+    if (step) { e.preventDefault(); if (scrolls(step)) sections[current].scrollBy({ top: step * sections[current].clientHeight * .8, behavior: reduced ? 'auto' : 'smooth' }); else go(current + step); } else if (e.key === 'Home') go(0); else if (e.key === 'End') go(sections.length - 1);
   });
   // Text never runs into what is below it: where a block wraps longer than its place allows, the text and pictures
   // under it in the same columns move down just enough.
   function settle() {
-    if (phone()) { document.querySelectorAll('.focus.match').forEach(f => { f.classList.remove('below'); f.style.left = f.style.top = f.style.width = ''; }); return; }
+    if (phone()) { document.querySelectorAll('.focus.match').forEach(f => { f.classList.remove('below'); f.closest('.chapter').classList.remove('tall'); f.style.left = f.style.top = f.style.width = f.style.paddingBottom = ''; }); return; }
     sections.forEach(sec => {
       const bl = [...sec.querySelectorAll('.block, .focus.extra')]; bl.forEach(b => { b.style.marginTop = '0px'; });
       const placed = [];
@@ -197,16 +203,17 @@
         placed.push(r);
       });
       // A film marked to match runs from the top of the text to the bottom of the text, as far as its column allows,
-      // and is never narrower than --video-min. It keeps at least --gap from the text. When it does not fit beside the
-      // text, it slides left, as far as the page's left edge, and then shrinks, down to --video-min. Narrower than
-      // that, it moves below the text, --gap under it, as wide as the text and the room below allow, and never
-      // narrower than --video-min.
+      // and is never narrower than the text block. It keeps at least --gap from the text. When it does not fit beside
+      // the text, it slides left, as far as the page's left edge, and then shrinks, down to the text block's width.
+      // Narrower than that, it moves below the text, --gap under it, exactly as wide as the text block; where that runs
+      // past the page, the plate scrolls.
       sec.querySelectorAll('.focus.match').forEach(f => {
         const v = f.querySelector('video'); if (!v) return;
-        f.classList.remove('below'); f.style.left = f.style.top = f.style.width = '';
-        const css = getComputedStyle(document.documentElement), gap = parseFloat(css.getPropertyValue('--gap')) || 0, min = parseFloat(css.getPropertyValue('--video-min')) || 0;
+        f.classList.remove('below'); sec.classList.remove('tall'); f.style.left = f.style.top = f.style.width = f.style.paddingBottom = '';
+        const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap')) || 0;
         const blocks = bl.filter(b => b.classList.contains('block')), end = Math.max(...blocks.map(b => b.offsetTop + b.offsetHeight)), room = f.clientWidth - 22;
-        const beside = blocks.filter(b => b.offsetLeft > f.offsetLeft), textLeft = beside.length ? Math.min(...beside.map(b => b.offsetLeft)) : Infinity;
+        const beside = blocks.filter(b => b.offsetLeft > f.offsetLeft); if (!beside.length) return;
+        const textLeft = Math.min(...beside.map(b => b.offsetLeft)), min = Math.max(...beside.map(b => b.offsetLeft + b.offsetWidth)) - textLeft;
         const clear = textLeft - gap - f.offsetLeft - v.offsetLeft, want = Math.max(min, Math.min(end - f.offsetTop, room * 9 / 16) * 16 / 9);
         const width = Math.min(want, clear + f.offsetLeft);
         v.style.maxHeight = 'none';
@@ -215,10 +222,9 @@
           if (width > room) f.style.width = `${width + 22}px`;
           v.style.height = `${width * 9 / 16}px`; return;
         }
-        const textWidth = Math.max(...beside.map(b => b.offsetLeft + b.offsetWidth)) - textLeft, top = end + gap;
-        const under = Math.max(min, Math.min(Math.max(room, min), textWidth, (f.parentElement.clientHeight - 48 - top) * 16 / 9));
-        f.classList.add('below'); Object.assign(f.style, { left: `${textLeft}px`, top: `${top}px`, width: `${Math.max(textWidth, under + 22)}px` });
-        v.style.height = `${under * 9 / 16}px`;
+        f.classList.add('below'); Object.assign(f.style, { left: `${textLeft}px`, top: `${end + gap}px`, width: `${min + 22}px` });
+        v.style.height = `${min * 9 / 16}px`;
+        if (f.offsetTop + f.offsetHeight > f.parentElement.clientHeight) { sec.classList.add('tall'); f.style.paddingBottom = '48px'; }
       });
       // A plate marked to centre moves its whole group down so the group's middle sits just above the page's middle.
       const inner = sec.querySelector('.inner');

@@ -1,5 +1,5 @@
 :root{--paper:#f4f4f1;--ink:#141614;--muted:#6f736c;--hair:rgba(17,19,17,.24);--accent:#5a8f4e;--mono:'Courier New',monospace;--sans:Arial,Helvetica,sans-serif;
-  --gap:64px;--video-min:240px;--rail:clamp(110px,10vw,170px);--log:300px;--right:calc(var(--rail) + 50px + 28px + var(--log) + 36px);
+  --gap:64px;--rail:clamp(110px,10vw,170px);--log:300px;--right:calc(var(--rail) + 50px + 28px + var(--log) + 36px);
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 *{box-sizing:border-box}
 html{scrollbar-width:none}
@@ -31,6 +31,8 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 .canvas{position:fixed;top:0;bottom:0;left:calc(64px + 3vw);right:var(--right);z-index:1}
 .chapter{position:absolute;inset:0;visibility:hidden}
 .chapter.in{visibility:visible}
+/* A plate taller than the page scrolls, without a scrollbar. */
+.chapter.tall{overflow:hidden auto;scrollbar-width:none}
 .inner{position:absolute;inset:48px 0 40px}
 .block{position:absolute;left:calc((var(--c) - 1) / 12 * 100%);width:calc(var(--s) / 12 * 100%);top:var(--t);margin:0;padding-right:14px;
   font:700 clamp(13px,.9vw,16px)/1.3 var(--sans);letter-spacing:.01em;text-transform:uppercase;white-space:pre-line;

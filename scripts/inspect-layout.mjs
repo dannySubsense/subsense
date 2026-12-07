@@ -17,6 +17,8 @@ for (const [width, height] of sizes) {
     await page.waitForTimeout(300);
     // Wait for pictures in this chapter to have their real size (a video's poster sizes it until a frame arrives).
     await page.waitForFunction(() => [...document.querySelectorAll('.chapter.in img')].every(i => i.complete && i.naturalWidth), null, { timeout: 8000 }).catch(() => {});
+    // A plate taller than the page scrolls: check it scrolled to its end.
+    await page.evaluate(() => { const c = document.querySelector('.chapter.in'); if (c.classList.contains('tall')) c.scrollTop = c.scrollHeight; });
     const found = await page.evaluate(() => {
       const items = [...document.querySelectorAll('.chapter.in .block, .chapter.in .focus img, .chapter.in .focus video, .chapter.in .mark, .chapter.in figcaption')]
         .filter(e => e.offsetParent && getComputedStyle(e).visibility !== 'hidden')
@@ -35,7 +37,7 @@ for (const [width, height] of sizes) {
       }
       for (let i = 0; i < items.length; i++) {
         const a = items[i];
-        if (a.b > innerHeight - 48 || a.r > area.right + 2 || a.t < 0) out.push(`${a.name} runs past the page area`);
+        if (a.b > innerHeight - 48 || a.r > area.right + 2 || a.t + document.querySelector('.chapter.in').scrollTop < 0) out.push(`${a.name} runs past the page area`);
         for (let j = i + 1; j < items.length; j++) {
           const b = items[j], w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
           if (w > 3 && h > 3) out.push(`${a.name} overlaps ${b.name}`);
