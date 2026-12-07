@@ -23,6 +23,7 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
   background:radial-gradient(circle,var(--hair) 1.2px,transparent 1.6px) 0 0/calc(100% / 6) 3px repeat-x,
              radial-gradient(circle,var(--hair) 1.2px,transparent 1.6px) 0 100%/calc(100% / 6) 3px repeat-x}
 .sound{position:fixed;top:22px;left:330px;font:9px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);z-index:3;background:none;border:0;padding:0;cursor:pointer}
+.home{position:fixed;top:22px;left:412px;font:9px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);z-index:3;text-decoration:none}.home:hover,.home:focus-visible{text-decoration:underline}
 .walk{position:fixed;top:22px;left:190px;font:9px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);z-index:3}
 .motion{position:fixed;top:22px;left:64px;font:9px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);z-index:3}
 
@@ -124,6 +125,7 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
   .code{font-size:8px;overflow-x:auto;max-width:100%}
   .log,.dots,.count,.credit,.readout{display:none}
   .motion{left:40px;top:8px;position:absolute}
+  .home{left:auto;right:16px;top:8px;position:absolute}
   .rail{top:auto;left:0;right:0;width:auto;height:110px;flex-direction:row;overflow:auto hidden;padding:10px 16px;background:var(--paper);border-top:1px solid var(--hair)}
   .thumb{width:110px}
   .thumb .n{display:none}
