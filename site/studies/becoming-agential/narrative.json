@@ -263,11 +263,6 @@
       "alt": [
         "Plant, guqin, robotic arm and laptop in the studio"
       ],
-      "focus": {
-        "c": 8,
-        "s": 5,
-        "t": "8%"
-      },
       "blocks": [
         {
           "c": 1,
@@ -304,7 +299,12 @@
           "kind": "ref",
           "text": "CLIMATE – HUMAN PLAY GUQIN TOGETHER"
         }
-      ]
+      ],
+      "focus": {
+        "c": 8,
+        "s": 5,
+        "t": "8%"
+      }
     },
     {
       "label": "METHODOLOGY",
@@ -332,9 +332,9 @@
         ]
       },
       "code": {
-        "c": 9,
-        "s": 4,
-        "t": "34%",
+        "c": 8,
+        "s": 5,
+        "t": "44%",
         "head": "C2 | LOW STRING PLUCKING POSITIONS",
         "cols": "CODE  J1   J2   J3   J4   J5   J6  SPEED TIME",
         "rows": [
@@ -345,44 +345,80 @@
       },
       "focus": {
         "c": 2,
-        "s": 5,
+        "s": 4,
         "t": "44%"
       },
       "blocks": [
         {
           "c": 1,
-          "s": 3,
+          "s": 2,
           "t": "4%",
           "kind": "head",
-          "text": "METHODOLOGY\nROBOTIC ARM AS\nPLANT PROSTHETIC"
+          "text": "METHODOLOGY",
+          "narrow": {
+            "c": 1,
+            "s": 3
+          }
         },
         {
-          "c": 4,
-          "s": 3,
+          "c": 3,
+          "s": 2,
           "t": "4%",
-          "kind": "prose",
-          "text": "Biodata signals from the plant position the robotic arm at 1 of 7 strings and trigger the plucking motion, forward or backward, and control the speed and intervals of plucking."
+          "kind": "head",
+          "text": "ROBOTIC ARM AS\nPLANT PROSTHETIC",
+          "narrow": {
+            "c": 1,
+            "s": 3
+          }
         },
         {
-          "c": 7,
-          "s": 3,
+          "c": 6,
+          "s": 2,
           "t": "4%",
           "kind": "prose",
-          "text": "The human holds down the strings at different positions along the guqin fret board for notes and chords."
+          "text": "Biodata signals from the plant position the robotic arm at 1 of 7 strings and trigger the plucking motion, forward or backward, and control the speed and intervals of plucking.",
+          "narrow": {
+            "c": 4,
+            "s": 3
+          }
+        },
+        {
+          "c": 8,
+          "s": 2,
+          "t": "4%",
+          "kind": "prose",
+          "text": "The human holds down the strings at different positions along the guqin fret board for notes and chords.",
+          "narrow": {
+            "c": 7,
+            "s": 3
+          }
         },
         {
           "c": 10,
-          "s": 3,
+          "s": 2,
           "t": "4%",
           "kind": "prose",
-          "text": "The human develops an intuition in their response and anticipation, to reveal harmony and synchronicity in concert with the plant."
+          "text": "The human develops an intuition in their response and anticipation, to reveal harmony and synchronicity in concert with the plant.",
+          "narrow": {
+            "c": 10,
+            "s": 3
+          }
         },
         {
-          "c": 9,
-          "s": 4,
-          "t": "50%",
+          "c": 8,
+          "s": 5,
+          "t": "60%",
           "kind": "ref",
           "text": "EACH PLUCK IS PROGRAMMED AS JOINT POSITIONS (J1–J6, DEGREES) SENT FROM TOUCHDESIGNER TO THE ARM"
+        }
+      ],
+      "extras": [
+        {
+          "img": "method-sketch.svg",
+          "c": 8,
+          "s": 4,
+          "t": "66%",
+          "alt": "Hand sketch, plucking the guqin: the arm programmed for a forward and a backward pluck, positioned at 1 of 7 strings"
         }
       ]
     },
@@ -496,7 +532,7 @@
       "extras": [
         {
           "loop": "signal-midi",
-          "c": 5,
+          "c": 6,
           "s": 6,
           "t": "50%",
           "alt": "Screen recording: the plant's MIDI arriving in TouchDesigner"
@@ -524,8 +560,8 @@
         }
       ],
       "row": {
-        "c": 5,
-        "s": 8,
+        "c": 6,
+        "s": 7,
         "t": "6%"
       }
     },
@@ -556,13 +592,6 @@
           "t": "26%",
           "kind": "prose",
           "text": "TouchDesigner sends position messages to a websocket server on the arm, in real-time communication over the local wifi network."
-        },
-        {
-          "c": 1,
-          "s": 5,
-          "t": "42%",
-          "kind": "ref",
-          "text": "C2 | LOW STRING PLUCKING POSITIONS\nTHE MESSAGES RUN IN THE LOG AT RIGHT →"
         }
       ],
       "thumb": "../../assets/apparatus-guqin.png",
@@ -643,7 +672,10 @@
           "kind": "head",
           "text": "BECOMING AGENTIAL",
           "measure": "30em",
-          "cNarrow": 7
+          "narrow": {
+            "c": 7,
+            "s": 6
+          }
         },
         {
           "c": 9,
@@ -652,7 +684,10 @@
           "kind": "head",
           "text": "PROPOSAL FOR CURRENTS 2027\nSANTA FE",
           "measure": "30em",
-          "cNarrow": 7
+          "narrow": {
+            "c": 7,
+            "s": 6
+          }
         },
         {
           "c": 9,
@@ -661,7 +696,10 @@
           "kind": "ref",
           "text": "PROPOSED INSTALLATION, 12 × 16 FT\nEL MUSEO CULTURAL · JUNE 11–20, 2027",
           "measure": "30em",
-          "cNarrow": 7
+          "narrow": {
+            "c": 7,
+            "s": 6
+          }
         },
         {
           "c": 9,
@@ -670,9 +708,13 @@
           "kind": "prose",
           "text": "Becoming Agential is proposed as a living, multispecies sound installation, activated through scheduled human performances. A small high-desert plant assemblage, local environmental conditions, a guqin, and a robotic prosthesis would form an unstable musical ecology. Plant biodata and conditions such as light, temperature, humidity, and soil moisture would shape the apparatus's actions while a human performer listens, responds, and gradually develops intuition with the system. The work asks whether technology can become an instrument of attention rather than extraction: a means of learning to listen to another living being and, through it, to what Timothy Morton calls hyperobjects, planetary forces too vast to perceive directly.",
           "measure": "30em",
-          "cNarrow": 7
+          "narrow": {
+            "c": 7,
+            "s": 6
+          }
         }
-      ]
+      ],
+      "center": true
     }
   ]
 }

@@ -53,12 +53,14 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 .cell img{display:block;width:auto;max-width:100%;height:auto;max-height:62svh}
 .imgs:has(.cell + .cell) .cell img{width:100%}
 .focus.stop .shot{width:fit-content;max-width:100%}
+.focus.stop .shot img+img{position:absolute;left:0;top:0;width:100%;height:100%}
+.focus.stop .shot img:not(.on){visibility:hidden}
 .focus.stop img{display:block;width:auto;max-width:100%;height:auto;max-height:52svh}
 .code{font:400 10px/1.5 var(--mono);text-transform:none}
 .code-k{margin:0 0 8px;font:700 11px var(--mono)}
 .code pre{margin:0;font:inherit;white-space:pre;padding:1px 4px}
 .code-cols{color:var(--muted)}
-.code-row.lit{background:var(--ink);color:var(--paper)}
+.code-row.lit{background:rgba(111,115,108,.35);color:var(--ink)}
 .focus.stack{display:flex;flex-direction:column;gap:10px}
 .stack .row{display:flex;gap:10px;min-width:0}
 .stack .shot,.extra .shot{flex:0 1 auto;min-width:0}
@@ -74,6 +76,7 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 .lineup .part figcaption{white-space:pre;height:2.6em}
 .chapter .focus video,.chapter .extra video,.chapter .stack video{filter:saturate(1.001)}
 .focus.extra video{max-height:34svh}
+.focus.extra img{width:auto;max-width:100%;height:auto;max-height:30svh}
 .thumb img[src$=".png"]{object-fit:contain;background:var(--paper);padding:8px}
 .steps{position:absolute;left:0;right:0;top:0;bottom:18%;pointer-events:none;z-index:1}
 .steps span{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.74)}
@@ -125,9 +128,9 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
   .thumb{width:110px}
   .thumb .n{display:none}
 }
-@media (min-width:761px) and (max-width:2200px){.block.narrow-shift{left:calc((var(--cn) - 1) / 12 * 100%);width:calc((13 - var(--cn)) / 12 * 100%)}}
+@media (min-width:761px) and (max-width:2200px){.block.narrow-shift{left:calc((var(--cn) - 1) / 12 * 100%);width:calc(var(--sn) / 12 * 100%)}}
 @media (prefers-reduced-motion:reduce){.chapter.in .focus{animation:none}.chapter.in .block{transition:none}}
-.shot:has(img[src$=".svg"])::after{display:none}
-.shot:has(img[src$=".svg"]){background:var(--paper);padding:8px}
+.shot:has(img[src$=".svg"])::after,.shot:has(img[src*="proposal-"])::after{display:none}
 #tune{position:fixed;left:70px;bottom:34px;z-index:20;background:var(--paper);border:1px solid var(--hair);padding:8px 10px;font:10px/1.9 var(--mono);color:var(--ink);max-width:460px}
 #tune label{display:block;white-space:nowrap}#tune input{width:46px;font:inherit}#tune textarea{display:block;width:100%;margin-top:6px;font:inherit}
+.focus.extra img[src$=".svg"]{max-height:28svh}
