@@ -24,6 +24,17 @@ npm run preview
 
 Open `http://127.0.0.1:4173/`. The automated test server independently checks the hosted base path.
 
+### Visual validation before publishing
+
+Nothing publishes until these pass, in order:
+
+1. State the goal of the change and what must stay as it is. Change only what was asked.
+2. `npm run build && node scripts/inspect-layout.mjs` opens every Becoming Agential plate at eight screen sizes (1280×720 to 3054×1263) and fails on overlapping text or pictures, anything within 48px of the bottom or past the page area, and bands beside media. Chain it to the build with `&&`, so the check never runs against a stale `dist/`.
+3. In real Chrome, at Danny's screen size, open every changed plate with videos playing and sound on, look at a screenshot of each, and confirm: no text on media, no bar or band beside or under media, nothing touching a screen edge, room at the left edge.
+4. `npm run verify`.
+
+Adjust mode: append `?tune` to the page address to move the open plate's pieces by column, span and top; the panel lists the values to copy into `narrative.json`.
+
 ## Publish an accepted version
 
 1. Review the PR's content, rendered result and `Site checks`; resolve failures and merge the authorized change.
