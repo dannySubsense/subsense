@@ -8,18 +8,20 @@ export const archive = {
       ["latency", "phase shifts"],
       ["specimens", "manifests", "extractions"]
     ],
+    indexPoster: { publicPath: "assets/sheet-1-poster.jpg", sourcePath: "subsense-original-content/sheet 1.mp4", time: 0, derivative: "First frame of the web encode of sheet 1." },
     indexMedia: [
-      { publicPath: "assets/sheet-1.mp4", sourcePath: "subsense-original-content/sheet 1.mp4" },
-      { publicPath: "assets/sheet-2.mp4", sourcePath: "subsense-original-content/sheet 2.mp4" },
-      { publicPath: "assets/sheets.mp4", sourcePath: "subsense-original-content/sheet 3.mp4" },
-      { publicPath: "assets/sheet-4.mp4", sourcePath: "subsense-original-content/sheet 4.mp4", endTime: 13, editNote: "Trim at 00:13. Playback currently uses 00:00–00:13; source file is unmodified. Final edit pending Danny's video selection." },
-      { publicPath: "assets/sheet-5.mp4", sourcePath: "subsense-original-content/sheet 5.mp4" }
+      { publicPath: "assets/sheet-1.mp4", sourcePath: "subsense-original-content/sheet 1.mp4", derivative: "1920×1080 H.264 web encode (CRF 20, 8 Mbit/s cap, fast start), source audio kept, file metadata removed." },
+      { publicPath: "assets/sheet-2.mp4", sourcePath: "subsense-original-content/sheet 2.mp4", derivative: "1920×1080 H.264 web encode (CRF 20, 8 Mbit/s cap, fast start), source audio kept, file metadata removed." },
+      { publicPath: "assets/sheets.mp4", sourcePath: "subsense-original-content/sheet 3.mp4", derivative: "1920×1080 H.264 web encode (CRF 20, 8 Mbit/s cap, fast start), source audio kept, file metadata removed." },
+      { publicPath: "assets/sheet-4.mp4", sourcePath: "subsense-original-content/sheet 4.mp4", derivative: "1920×1080 H.264 web encode (CRF 20, 8 Mbit/s cap, fast start), source audio kept, file metadata removed.", endTime: 13, editNote: "Trim at 00:13. Playback currently uses 00:00–00:13; source file is unmodified. Final edit pending Danny's video selection." },
+      { publicPath: "assets/sheet-5.mp4", sourcePath: "subsense-original-content/sheet 5.mp4", derivative: "1920×1080 H.264 web encode (CRF 20, 8 Mbit/s cap, fast start), source audio kept, file metadata removed." }
     ]
   },
   entries: [
     {
       id: "becoming-agential",
       title: "Becoming Agential",
+      href: "becoming-agential/",
       cover: "becoming-agential",
       subtitle: "multispecies ecologies / Danny Clarke",
       year: "2022",

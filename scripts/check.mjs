@@ -11,7 +11,7 @@ for (const item of archive.entries) {
   assert(item.title && item.orientation, `Missing entry text: ${item.id}`);
   for (const id of item.related) assert(ids.has(id), `Broken related entry: ${id}`);
 }
-for (const item of [...Object.values(archive.assets), ...archive.site.indexMedia]) {
+for (const item of [...Object.values(archive.assets), ...archive.site.indexMedia, archive.site.indexPoster]) {
   assert(item.sourcePath, `Missing provenance: ${item.publicPath}`);
   assert(item.publicPath.startsWith('assets/') && !item.publicPath.includes('..'));
   assert((await stat(`site/${item.publicPath}`)).isFile(), `Missing media: ${item.publicPath}`);

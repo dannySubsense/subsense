@@ -5,7 +5,9 @@ import { startApparatus } from "./interactions/apparatus.js";
 const main = document.querySelector("main");
 const asset = (id) => archive.assets[id];
 const entry = (id) => archive.entries.find((item) => item.id === id);
-const link = (id) => `#entry/${id}`;
+// Only published entries are shown while the site is rebuilt; an entry with its own page links there.
+const published = archive.entries.filter((item) => item.status === "published");
+const link = (id) => entry(id)?.href || `#entry/${id}`;
 const esc = (value = "") => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 let sheetIndex = 0;
 let sheetSound = false;
@@ -17,11 +19,11 @@ let stopApparatus = () => {};
 
 function index() {
   return `<section class="threshold" id="index" aria-label="Subsense">
-    <video class="sheets" muted playsinline preload="metadata" aria-hidden="true"></video><div class="threshold-shade"></div>
+    <video class="sheets" muted playsinline preload="metadata" poster="${archive.site.indexPoster.publicPath}" aria-hidden="true"></video><div class="threshold-shade"></div>
     <div class="registration-field" aria-hidden="true">${Array.from({length: 4}, () => '<span>+</span>').join('')}</div>
     <div class="visitor-targets" aria-hidden="true"></div>
     <div class="threshold-copy"><h1 class="index-title">Subsense</h1>
-    <div class="project-emitter"><a class="enter" href="#archive">Passages <span>→</span></a><nav class="project-window" aria-label="Passages"><div class="project-strip">${archive.entries.map(item => `<a href="${link(item.id)}">${esc(item.title)}</a>`).join("")}</div></nav></div></div>
+    <div class="project-emitter"><a class="enter" href="#archive">Passages <span>→</span></a><nav class="project-window" aria-label="Passages"><div class="project-strip">${published.map(item => `<a href="${link(item.id)}">${esc(item.title)}</a>`).join("")}</div></nav></div></div>
     <ol class="index-notations" start="0" aria-label="Fields of attention">${archive.site.indexWords.flat().map((word, i) => `<li><span class="notation-number" aria-hidden="true">[${String(i).padStart(2, '0')}]</span> ${esc(word)}</li>`).join('')}</ol>
     <div class="sheet-audio"><div class="audio-heading"><button class="sheet-sound" type="button" aria-pressed="${sheetSound}" aria-label="Texture audio">texture</button><output for="sheet-volume" class="volume-value">00</output></div>
     <div class="volume-ruler"><div class="ruler-ticks" aria-hidden="true">${Array.from({length: 21}, () => '<span></span>').join('')}</div><input id="sheet-volume" type="range" min="0" max="100" step="1" value="0" aria-label="Sheet audio volume" /></div></div></section>`;
@@ -153,6 +155,10 @@ function entryPage(item) {
   return `<section class="project-intro"><div class="project-meta">${item.year ? `<span>${esc(item.year)}</span>` : ""}<span>${item.type.map(esc).join(" / ")}</span></div><div class="project-heading"><h1>${esc(item.title).replace(" ", "<br /><i>")}${item.title.includes(" ") ? "</i>" : ""}</h1></div><div class="project-statement"><p>${esc(item.orientation)}</p>${item.statement ? `<p class="small">${esc(item.statement)}</p>` : ""}</div></section>${(item.blocks || []).map(block).join("")}${related(item)}`;
 }
 
+function rebuild(heading) {
+  return `<section class="index-ledger rebuild" id="archive"><h1>${esc(heading)}</h1><p class="rebuild-note">Subsense is being rebuilt.</p>${published.map(card).join("")}</section>`;
+}
+
 function render() {
   const initialRender = !main.hasChildNodes();
   const route = location.hash.replace(/^#/, "") || "index";
@@ -161,15 +167,16 @@ function render() {
     return;
   }
   const [, id] = route.split("/");
-  const current = route.startsWith("entry/") ? entry(id) : null;
-  const isHome = !current && route !== "archive" && route !== "about";
+  const target = route.startsWith("entry/") ? entry(id) : null;
+  if (target?.href) { location.replace(target.href); return; }
+  const current = target?.status === "published" ? target : null;
+  const isHome = !route.startsWith("entry/") && route !== "archive" && route !== "about";
   stopSheets();
   stopProjectFlow();
   stopRegistration();
   stopApparatus();
-  main.innerHTML = current ? entryPage(current) : route === "archive"
-    ? `<section class="index-ledger" id="archive"><h1>Archive</h1>${archive.entries.map(card).join("")}</section>`
-    : route === "about" ? `<section class="index-ledger"><h1>Danny Clarke / Subsense</h1></section>` : index();
+  main.innerHTML = current ? entryPage(current) : route === "archive" || route.startsWith("entry/") ? rebuild("Archive")
+    : route === "about" ? rebuild("Danny Clarke / Subsense") : index();
   document.title = current ? `Subsense — ${current.title}` : "Subsense";
   document.querySelector("#masthead").classList.toggle("on-paper", !isHome);
   document.body.classList.toggle("home", isHome);

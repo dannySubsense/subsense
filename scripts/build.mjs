@@ -8,7 +8,7 @@ import { archive } from '../site/content/archive.js';
 const files = new Set([
   'index.html', 'app.js', 'styles.css', 'home.css', 'entries.css',
   'content/archive.js', 'interactions/apparatus.js', 'interactions/registration.js',
-  ...archive.site.indexMedia.map(item => item.publicPath),
+  ...archive.site.indexMedia.map(item => item.publicPath), archive.site.indexPoster.publicPath,
   // Unlisted test page for the Becoming Agential composition (noindex).
   ...['index.html', 'studies.css', 'signal-data.js', 'field.html', 'field.css', 'field.js', 'notation.js', 'studies.js', 'signal-clock.js', 'terrain.js',
     'landscape.js', 'field-register.js', 'mist.js', 'layout.css', 'layout.js', 'narrative.json', 'assets/performance.mp4', ...['signal-midi', 'robot-code', 'robot-websocket', 'midi-sequence'].map(n => `assets/${n}.mp4`), 'assets/rail/method-sketch.svg',

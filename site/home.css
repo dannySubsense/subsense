@@ -21,7 +21,7 @@ footer[hidden] { display: none; }
 .sheet-sound:hover { color: var(--acid); }
 .sheet-sound:focus-visible { outline: 2px solid var(--acid); outline-offset: 5px; }
 .index-title { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.threshold { --index-inset: clamp(1.5rem, 5vw, 5rem); }
+.threshold { --index-inset: clamp(1.5rem, 5vw, 5rem); background: rgb(137 138 147); }
 .threshold-copy { position: absolute; top: calc(27% + 3rem); left: var(--index-inset); right: 0; width: auto; max-width: none; }
 .project-emitter {
   display: flex;
@@ -125,3 +125,6 @@ html { scroll-padding-top: 8rem; }
   .registration-field span:nth-child(3) { left: 65%; top: 82%; }
   .registration-field span:nth-child(4) { left: 87%; top: 74%; }
 }
+.rebuild-note { margin: 0 0 3rem; font: 12px/1.5 'Courier New', Courier, monospace; }
+main:focus { outline: none; }
+.rebuild { min-height: calc(100svh - 10rem); }
