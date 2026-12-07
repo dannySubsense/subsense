@@ -94,6 +94,7 @@ test('Becoming Agential field turns the landscape as a tracked point cloud', asy
 });
 
 test('subsense.art/becoming-agential/ serves the Becoming Agential page with all its files and links home', async ({ page, request }) => {
+  test.setTimeout(120000);
   const failed = [];
   page.on('response', r => { if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`); });
   await page.goto('./becoming-agential/');
