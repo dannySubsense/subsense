@@ -107,7 +107,7 @@
   ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, e => { if (e.target !== soundButton) unmute(); }, { capture: true }));
 
   // The current chapter is shown; the rail follows. On a phone, the chapter filling most of the screen is current.
-  let current = -1;
+  let current = -1, railTouched = 0;
   function setCurrent(k) {
     if (k === current) return;
     // The chapter being left: its text goes at once, its picture slides left, off the frame.
@@ -123,7 +123,7 @@
     }));
     rail.classList.add('selecting');
     thumbs.forEach((t, j) => { const on = j === k - 1; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
-    if (k > 0) { const t = thumbs[k - 1]; rail.scrollTo({ top: t.offsetTop - rail.clientHeight / 2 + t.offsetHeight / 2, behavior: reduced ? 'auto' : 'smooth' }); }
+    if (k > 0 && performance.now() - railTouched > 1500) { const t = thumbs[k - 1]; rail.scrollTo({ top: t.offsetTop - rail.clientHeight / 2 + t.offsetHeight / 2, behavior: reduced ? 'auto' : 'smooth' }); }
     stepper = 0; sections[k]?.querySelectorAll('.cell').forEach((c, j) => c.classList.toggle('lit', j === 0));
     if (sections[k]?.stop) showStop(sections[k], 0);
     if (sections[k]?.parts) sections[k].parts.forEach((e, j) => e.classList.toggle('lit', j === 0));
@@ -162,11 +162,14 @@
   function setWalk(on) { walking = on; walk.setAttribute('aria-pressed', String(on)); walk.textContent = on ? 'Walkthrough ■ stop' : 'Walkthrough ▶ play'; schedule(); }
   function stopWalk() { if (walking) setWalk(false); }
   walk.addEventListener('click', () => setWalk(!walking));
-  let wheelLock = 0;
+  // The wheel over the rail scrolls the rail only. Over the page, one wheel gesture moves one plate: a step is taken
+  // only after the wheel has been still for a moment, however long the gesture's tail runs.
+  let wheelQuiet = 0;
   addEventListener('wheel', e => {
-    stopWalk(); if (phone() || Math.abs(e.deltaY) < 6) return;
-    const now = performance.now(); if (now < wheelLock) return; wheelLock = now + 650;
-    go(current + (e.deltaY > 0 ? 1 : -1));
+    stopWalk(); if (phone()) return;
+    if (rail.contains(e.target)) { railTouched = performance.now(); return; }
+    const now = performance.now(), fresh = now > wheelQuiet; wheelQuiet = now + 260;
+    if (fresh && Math.abs(e.deltaY) >= 4) go(current + (e.deltaY > 0 ? 1 : -1));
   }, { passive: true });
   addEventListener('touchstart', stopWalk, { passive: true });
   addEventListener('keydown', e => {

@@ -9,7 +9,7 @@
   <!-- heading -->
   <text class="h" x="10" y="20">PLUCKING THE GUQIN</text>
   <line x1="10" y1="26" x2="200" y2="26"/>
-  <text x="10" y="50">1) ROBOTIC ARM IS PROGRAMMED FOR TWO PRIMARY MOVEMENTS</text>
+  <text x="10" y="50">ROBOTIC ARM IS PROGRAMMED FOR TWO PRIMARY MOVEMENTS</text>
 
   <!-- A) picking -->
   <text x="40" y="76">A) PICKING: A DOWNWARD SWEEPING MOTION WITH A PICK</text>
