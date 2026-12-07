@@ -9,11 +9,10 @@ const files = new Set([
   'index.html', 'app.js', 'styles.css', 'home.css', 'entries.css',
   'content/archive.js', 'interactions/apparatus.js', 'interactions/registration.js',
   ...archive.site.indexMedia.map(item => item.publicPath), archive.site.indexPoster.publicPath,
-  // Unlisted test page for the Becoming Agential composition (noindex).
-  ...['index.html', 'studies.css', 'signal-data.js', 'field.html', 'field.css', 'field.js', 'notation.js', 'studies.js', 'signal-clock.js', 'terrain.js',
-    'landscape.js', 'field-register.js', 'mist.js', 'layout.css', 'layout.js', 'narrative.json', 'assets/performance.mp4', ...['signal-midi', 'robot-code', 'robot-websocket', 'midi-sequence'].map(n => `assets/${n}.mp4`), 'assets/rail/method-sketch.svg',
-    ...['becoming-agential', 'guqin-poster', 'gesture-start', 'gesture-down', 'gesture-finish', 'photo-wide', 'photo-plant', 'photo-strings', 'photo-screen', 'photo-desk', 'performance', 'midi-sequence', 'signal-midi', 'robot-code', 'robot-websocket'].map(n => `assets/rail/${n}.jpg`), 'assets/shanshui-open-ink-v3.png',
-    'assets/shanshui-mountain-field-v4.png', 'assets/qu-ding-summer-mountains.jpg'].map(file => `studies/becoming-agential/${file}`),
+  // Files of the Becoming Agential page, served at becoming-agential/ (built below from field.html).
+  ...['signal-data.js', 'field.js', 'signal-clock.js', 'layout.css', 'layout.js', 'narrative.json', 'assets/performance.mp4', ...['signal-midi', 'robot-code', 'robot-websocket', 'midi-sequence'].map(n => `assets/${n}.mp4`), 'assets/rail/method-sketch.svg',
+    ...['becoming-agential', 'guqin-poster', 'gesture-start', 'gesture-down', 'gesture-finish', 'photo-wide', 'photo-plant', 'photo-strings', 'photo-screen', 'photo-desk', 'performance', 'midi-sequence', 'signal-midi', 'robot-code', 'robot-websocket'].map(n => `assets/rail/${n}.jpg`),
+    'assets/qu-ding-summer-mountains.jpg'].map(file => `studies/becoming-agential/${file}`),
   ...['arm', 'guqin', 'laptop', 'plant', 'router', 'sensor'].map(name => `assets/apparatus-${name}.png`),
   ...['start', 'down', 'finish'].map(name => `assets/gesture-${name}.jpg`),
   'assets/guqin-performance.mp4', 'assets/guqin-poster.jpg',
@@ -55,15 +54,13 @@ await mkdir(output);
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 for (const file of files) {
   await mkdir(resolve(output, file, '..'), { recursive: true });
-  if (file.startsWith('studies/') && file.endsWith('.html')) {
-    // Stamp local scripts and stylesheets with the revision so browsers never mix cached code with new files.
-    const html = await readFile(`site/${file}`, 'utf8');
-    await writeFile(resolve(output, file), html.replace(/((?:src|href)="(?![a-z]+:)[^"#?]+\.(?:js|css))"/g, `$1?v=${revision.slice(0, 8)}"`));
-  } else await cp(`site/${file}`, resolve(output, file));
+  await cp(`site/${file}`, resolve(output, file));
 }
-// subsense.art/becoming-agential/ serves the Becoming Agential page itself; its files stay where they are, found through <base>.
+// subsense.art/becoming-agential/ serves the Becoming Agential page; its files stay in studies/becoming-agential/, found through <base>.
+// Local scripts and stylesheets carry the revision so browsers never mix cached code with new files.
 {
-  const page = await readFile(resolve(output, 'studies/becoming-agential/field.html'), 'utf8');
+  const page = (await readFile('site/studies/becoming-agential/field.html', 'utf8'))
+    .replace(/((?:src|href)="(?![a-z]+:)[^"#?]+\.(?:js|css))"/g, `$1?v=${revision.slice(0, 8)}"`);
   await mkdir(resolve(output, 'becoming-agential'), { recursive: true });
   await writeFile(resolve(output, 'becoming-agential/index.html'),
     page.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="../studies/becoming-agential/">').replace(/<title>[^<]*<\/title>/, '<title>Becoming Agential — Reorienting Agency</title>'));

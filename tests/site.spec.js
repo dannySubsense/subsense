@@ -60,39 +60,14 @@ test('reduced motion and keyboard entrance', async ({ page }) => {
   await expect(page).toHaveTitle('Becoming Agential — Reorienting Agency');
 });
 
-test('Becoming Agential test page loads its three compositions without third-party media', async ({ page, request }, testInfo) => {
-  const errors = [];
-  const requested = [];
-  page.on('pageerror', error => errors.push(error.message));
-  page.on('request', item => requested.push(item.url()));
-  page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
-  await page.goto('./studies/becoming-agential/');
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
-  await expect(page.getByRole('heading', { name: 'Becoming Agential', level: 1 })).toBeVisible();
-  for (const study of ['cabinet', 'plate', 'field']) {
-    await page.locator(`[data-study="${study}"]`).click();
-    await expect(page.locator(`#${study}`)).toBeVisible();
-    await page.waitForTimeout(800);
-    await page.screenshot({ path: testInfo.outputPath(`study-${study}.png`), fullPage: true });
-  }
-  await page.locator('[data-study="cabinet"]').click();
-  await page.locator('.cabinet-margin .notation-element').click();
-  await expect(page.locator('#notation-dialog')).toBeVisible();
-  await page.keyboard.press('Escape');
-  expect(errors).toEqual([]);
-  expect(requested.filter(url => /guqin-elements|precedents|itay|10ft6|collection\.html/.test(url))).toEqual([]);
-  for (const path of ['studies/becoming-agential/collection.html', 'studies/becoming-agential/provenance.json', 'studies/becoming-agential/assets/guqin-elements/yin.png'])
-    expect((await request.get(path)).status()).toBe(404);
-});
-
 test('Becoming Agential field turns the landscape as a tracked point cloud', async ({ page }, testInfo) => {
   // Hundreds of thousands of points render slowly in CI's software GL.
   test.setTimeout(120000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
-  await page.goto('./studies/becoming-agential/field.html');
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
+  await page.goto('./becoming-agential/');
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Becoming Agential', level: 1 })).toBeVisible();
   await expect(page.locator('.rail .thumb')).toHaveCount(11);
   await expect(page.locator('.chapter')).toHaveCount(12);
@@ -117,7 +92,7 @@ test('Becoming Agential field turns the landscape as a tracked point cloud', asy
   expect(errors).toEqual([]);
 });
 
-test('subsense.art/becoming-agential/ serves the Becoming Agential page with all its files', async ({ page }) => {
+test('subsense.art/becoming-agential/ serves the Becoming Agential page with all its files and links home', async ({ page, request }) => {
   const failed = [];
   page.on('response', r => { if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`); });
   await page.goto('./becoming-agential/');
@@ -125,4 +100,8 @@ test('subsense.art/becoming-agential/ serves the Becoming Agential page with all
   await expect(page.locator('.thumb')).toHaveCount(11);
   await expect(page.locator('.chapter')).toHaveCount(12);
   expect(failed).toEqual([]);
+  for (const path of ['studies/becoming-agential/', 'studies/becoming-agential/field.html', 'studies/becoming-agential/studies.js'])
+    expect((await request.get(path)).status()).toBe(404);
+  await page.getByRole('link', { name: 'subsense•art' }).click();
+  await expect(page.locator('.threshold')).toBeVisible();
 });

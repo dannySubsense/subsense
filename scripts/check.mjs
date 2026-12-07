@@ -25,7 +25,7 @@ async function checkFiles(directory) {
 }
 await checkFiles('site');
 await checkFiles('scripts');
-for (const page of ['index.html', 'studies/becoming-agential/index.html']) {
+for (const page of ['index.html', 'studies/becoming-agential/field.html']) {
   const base = page.slice(0, page.lastIndexOf('/') + 1);
   const html = await readFile(`site/${page}`, 'utf8');
   for (const [, path] of html.matchAll(/(?:src|href)="([^"#]+)"/g)) {
