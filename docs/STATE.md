@@ -7,7 +7,7 @@ Last verified: 2026-12-07.
 The page is for the CURRENTS 2027 application, due 2026-12-08 at 11:59pm MST.
 
 - **LIVE** at `https://subsense.art/becoming-agential/` with the title "Becoming Agential — Reorienting Agency". It is the official page: open to search engines, with a "subsense•art" link home in its top control row.
-  - `https://subsense.art/version.json` reports revision `75fac3a`, which matches `main`.
+  - `https://subsense.art/version.json` reports the live revision, which must match `main`.
   - The page is built from `site/studies/becoming-agential/field.html` into `becoming-agential/index.html`; its files stay in `studies/becoming-agential/`, found through `<base>`. No page is served under `studies/`.
 - **Content and layout:** `site/studies/becoming-agential/narrative.json` holds the content and positions for plates 01–11. It is rendered by `layout.js` and `layout.css`; the moving landscape is `field.js`.
 - **Plates 08–10:** the apparatus elements stand in single rows at one shared scale (`--u` in `layout.css`; `w` is real width in cm). They use the PNGs in `site/assets/apparatus-*.png`, trimmed to their visible edges.
@@ -23,7 +23,7 @@ The page is for the CURRENTS 2027 application, due 2026-12-08 at 11:59pm MST.
 - Passages and Archive list only published entries; Becoming Agential links to `becoming-agential/`, and `#entry/becoming-agential` forwards there.
 - Archive, About and every unpublished entry show "Subsense is being rebuilt." (approved by Danny) with the Becoming Agential card.
 - The sheet videos are web encodes with metadata removed; a first-frame poster and a matching grey backdrop show until the video plays.
-- Front-page scripts and styles are not stamped with the revision, so a browser can run cached old code for up to 10 minutes after a publish.
+- Front-page scripts, styles and modules carry the revision (`?v=`), so a reload after a publish runs the new code. A page left open from before a publish keeps its old code until reloaded.
 
 ## HTTPS
 
@@ -38,4 +38,4 @@ The page is for the CURRENTS 2027 application, due 2026-12-08 at 11:59pm MST.
 
 ## Push state
 
-`main` and `origin/main` are both at `75fac3a`, which is live.
+`main`, `origin/main` and the live site are at the same revision; check with `curl https://subsense.art/version.json`.

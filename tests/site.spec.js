@@ -8,6 +8,7 @@ test('entrance, every project, and public package', async ({ page, request }, te
   await page.goto('./');
   await expect(page.locator('.project-strip a')).toHaveCount(1);
   await expect(page.locator('.sheets')).toHaveAttribute('poster', 'assets/sheet-1-poster.jpg');
+  await expect(page.locator('script[type=module]')).toHaveAttribute('src', /^app\.js\?v=[0-9a-f]{8}$/);
   await expect(page.locator('.sheets')).toHaveJSProperty('muted', true);
   await page.getByRole('button', { name: 'Texture audio', exact: true }).click();
   await expect(page.locator('.sheets')).toHaveJSProperty('muted', false);

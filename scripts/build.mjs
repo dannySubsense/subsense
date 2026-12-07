@@ -54,7 +54,13 @@ await mkdir(output);
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 for (const file of files) {
   await mkdir(resolve(output, file, '..'), { recursive: true });
-  await cp(`site/${file}`, resolve(output, file));
+  if (file === 'index.html' || file === 'app.js') {
+    // The front page's scripts and styles carry the revision, so a reload never runs cached code from an earlier publish.
+    const text = await readFile(`site/${file}`, 'utf8');
+    await writeFile(resolve(output, file), text
+      .replace(/((?:src|href)="(?![a-z]+:)[^"#?]+\.(?:js|css))"/g, `$1?v=${revision.slice(0, 8)}"`)
+      .replace(/(from "\.\/[^"?]+\.js)"/g, `$1?v=${revision.slice(0, 8)}"`));
+  } else await cp(`site/${file}`, resolve(output, file));
 }
 // subsense.art/becoming-agential/ serves the Becoming Agential page; its files stay in studies/becoming-agential/, found through <base>.
 // Local scripts and stylesheets carry the revision so browsers never mix cached code with new files.
