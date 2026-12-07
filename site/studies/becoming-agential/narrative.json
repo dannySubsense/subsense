@@ -439,7 +439,7 @@
           "part": "../../assets/apparatus-router.png",
           "label": "WIFI\nROUTER",
           "alt": "Wifi router",
-          "w": 27
+          "w": 24
         },
         {
           "part": "../../assets/apparatus-arm.png",
@@ -565,7 +565,7 @@
           "text": "C2 | LOW STRING PLUCKING POSITIONS\nTHE MESSAGES RUN IN THE LOG AT RIGHT →"
         }
       ],
-      "thumb": "../../assets/apparatus-router.png",
+      "thumb": "assets/rail/robot-code.jpg",
       "parts": [
         {
           "part": "../../assets/apparatus-laptop.png",
@@ -577,13 +577,13 @@
           "part": "../../assets/apparatus-router.png",
           "label": "WIFI\nROUTER",
           "alt": "Wifi router",
-          "w": 22
+          "w": 24
         },
         {
           "part": "../../assets/apparatus-arm.png",
           "label": "MYCOBOT PI\nROBOTIC ARM",
           "alt": "Websocket server · arm",
-          "w": 19
+          "w": 23
         },
         {
           "part": "../../assets/apparatus-guqin.png",
@@ -609,8 +609,8 @@
         }
       ],
       "row": {
-        "c": 6,
-        "s": 7,
+        "c": 7,
+        "s": 6,
         "t": "6%"
       }
     },
@@ -631,41 +631,46 @@
       ],
       "focus": {
         "c": 2,
-        "s": 4,
-        "t": "6%"
+        "s": 5,
+        "t": "6%",
+        "match": true
       },
       "blocks": [
         {
-          "c": 7,
-          "s": 6,
+          "c": 8,
+          "s": 5,
           "t": "6%",
           "kind": "head",
           "text": "BECOMING AGENTIAL",
-          "measure": "30em"
+          "measure": "30em",
+          "cNarrow": 7
         },
         {
-          "c": 7,
-          "s": 6,
+          "c": 8,
+          "s": 5,
           "t": "12%",
           "kind": "head",
           "text": "PROPOSAL FOR CURRENTS 2027\nSANTA FE",
-          "measure": "30em"
+          "measure": "30em",
+          "cNarrow": 7
         },
         {
-          "c": 7,
-          "s": 6,
+          "c": 8,
+          "s": 5,
           "t": "17%",
           "kind": "ref",
           "text": "PROPOSED INSTALLATION, 12 × 16 FT\nEL MUSEO CULTURAL · JUNE 11–20, 2027",
-          "measure": "30em"
+          "measure": "30em",
+          "cNarrow": 7
         },
         {
-          "c": 7,
-          "s": 6,
+          "c": 8,
+          "s": 5,
           "t": "23%",
           "kind": "prose",
           "text": "Becoming Agential is proposed as a living, multispecies sound installation, activated through scheduled human performances. A small high-desert plant assemblage, local environmental conditions, a guqin, and a robotic prosthesis would form an unstable musical ecology. Plant biodata and conditions such as light, temperature, humidity, and soil moisture would shape the apparatus's actions while a human performer listens, responds, and gradually develops intuition with the system. The work asks whether technology can become an instrument of attention rather than extraction: a means of learning to listen to another living being and, through it, to what Timothy Morton calls hyperobjects, planetary forces too vast to perceive directly.",
-          "measure": "30em"
+          "measure": "30em",
+          "cNarrow": 7
         }
       ]
     }

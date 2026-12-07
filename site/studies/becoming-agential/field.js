@@ -26,7 +26,7 @@
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
-  if (!gl) return; // The painting itself remains as the fallback.
+  if (!gl) { stage.classList.add('nogl'); return; } // Without WebGL the painting itself is shown.
 
   // Regions of the source that are not landscape, e.g. an inscription panel: "u0,v0,u1,v1;…" normalised.
   const MASKS = (img.dataset.masks || '').split(';').filter(Boolean).map(r => r.split(',').map(Number));

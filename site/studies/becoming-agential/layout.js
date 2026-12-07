@@ -7,7 +7,7 @@
   const place = (el, p) => { el.style.setProperty('--c', p.c); el.style.setProperty('--s', p.s); el.style.setProperty('--t', p.t); };
   const blocks = list => list.map((b, i) => {
     const el = document.createElement('p');
-    el.className = `block ${b.kind || 'head'}${b.flip ? ' flip' : ''}`; el.textContent = b.text; place(el, b); if (b.measure) el.style.maxWidth = b.measure;
+    el.className = `block ${b.kind || 'head'}${b.flip ? ' flip' : ''}`; el.textContent = b.text; place(el, b); if (b.measure) el.style.maxWidth = b.measure; if (b.cNarrow) { el.classList.add('narrow-shift'); el.style.setProperty('--cn', b.cNarrow); }
     el.style.setProperty('--d', `${260 + i * 140}ms`);
     return el;
   });
@@ -62,6 +62,7 @@
         });
         fig.append(row);
       }
+      if (ch.focus?.match) fig.classList.add('match');
       if (ch.focus) inner.append(fig);
     }
     // The apparatus as separate elements set on the grid, each named beneath in small type.
@@ -70,7 +71,7 @@
     if (row) { place(row, ch.row); inner.append(row); }
     (ch?.parts || []).forEach(x => {
       const f = document.createElement('figure'); f.className = row ? 'part' : 'focus part';
-      if (row) f.style.flex = `0 1 calc(${x.w} * var(--u))`; else { place(f, x); f.style.setProperty('--h', `${x.h}svh`); }
+      if (row) f.style.width = `calc(${x.w} * var(--u))`; else { place(f, x); f.style.setProperty('--h', `${x.h}svh`); }
       const im = new Image(); im.src = x.part; im.alt = x.alt; f.append(im);
       const k = document.createElement('figcaption'); k.textContent = x.label; f.append(k); (row || inner).append(f);
     });
@@ -112,7 +113,7 @@
     // The chapter being left: its text goes at once, its picture slides left, off the frame.
     const prev = sections[current];
     if (prev && !phone() && !reduced) { prev.classList.add('out'); clearTimeout(prev._out); prev._out = setTimeout(() => prev.classList.remove('out'), 520); }
-    current = k;
+    current = k; tune(k);
     sections.forEach((s, j) => { s.classList.toggle('in', j === k); s.toggleAttribute('inert', !phone() && j !== k); });
     sections.forEach((s, j) => s.querySelectorAll('video[data-loop]').forEach(v => { if (j === k && !reduced) v.play().catch(() => {}); else v.pause(); }));
     // The performance film starts by itself with its sound; where the browser refuses sound without a click, it starts muted.
@@ -189,7 +190,36 @@
         }
         placed.push(r);
       });
+      // A film marked to match runs from the top of the text to the bottom of the text, as far as its column allows.
+      sec.querySelectorAll('.focus.match').forEach(f => {
+        const v = f.querySelector('video'); if (!v) return;
+        const end = Math.max(...bl.map(b => b.offsetTop + b.offsetHeight)), room = f.clientWidth - 22;
+        v.style.maxHeight = 'none'; v.style.height = `${Math.min(end - f.offsetTop, room * 9 / 16)}px`;
+      });
     });
+  }
+  // Adjust mode (?tune in the address): the open plate's pieces with their column, span and top as numbers.
+  // Changing a number moves the piece at once; the box below lists the values to copy back.
+  function tune(k) {
+    if (!/[?&]tune\b/.test(location.search) || phone()) return;
+    let panel = document.querySelector('#tune');
+    if (!panel) { panel = Object.assign(document.createElement('div'), { id: 'tune' }); document.body.append(panel); }
+    const items = [...sections[k].querySelectorAll('.inner > .focus, .inner > .block')];
+    const name = el => el.classList.contains('block') ? `text “${el.textContent.trim().slice(0, 18)}”` : el.querySelector('video') ? 'video' : el.classList.contains('lineup') ? 'row' : 'picture';
+    const out = Object.assign(document.createElement('textarea'), { readOnly: true, rows: 6 });
+    const write = () => { out.value = `plate ${pad(k)}\n` + items.map(el => `${name(el)}  c ${el.style.getPropertyValue('--c')}  s ${el.style.getPropertyValue('--s')}  t ${el.style.getPropertyValue('--t')}`).join('\n'); };
+    panel.replaceChildren(Object.assign(document.createElement('b'), { textContent: `PLATE ${pad(k)} · column 1–12, span, top %` }));
+    items.forEach(el => {
+      const row = document.createElement('label'); row.append(name(el));
+      [['c', 1, 12], ['s', 1, 12], ['t', 0, 95]].forEach(([key, lo, hi]) => {
+        const v = parseFloat(el.style.getPropertyValue(`--${key}`)) || 0;
+        const inp = Object.assign(document.createElement('input'), { type: 'number', min: lo, max: hi, value: v, title: key });
+        inp.addEventListener('input', () => { el.style.setProperty(`--${key}`, key === 't' ? `${inp.value}%` : inp.value); el.classList.remove('narrow-shift'); settle(); write(); });
+        row.append(` ${key} `, inp);
+      });
+      panel.append(row);
+    });
+    panel.append(out); write();
   }
   settle(); document.fonts?.ready.then(settle); addEventListener('resize', settle);
   setCurrent(0); setWalk(walking);
