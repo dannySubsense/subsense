@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 404" width="640" height="404" overflow="visible" role="img" aria-label="Plucking the guqin: the robotic arm programmed for a forward and a backward pluck, positioned at 1 of 7 strings, rotated normal to the guqin body; a third motion mimics a thumb pluck">
+  <style>
+    line,path,circle,rect{fill:none;stroke:#141614;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+    .dot{fill:#141614;stroke:none}
+    text{font-family:'Courier New',monospace;font-size:16px;fill:#141614;letter-spacing:.04em}
+    .h{font-weight:700;font-size:17px}
+    .q{fill:#141614}
+  </style>
+  <!-- heading -->
+  <text class="h" x="10" y="20">PLUCKING THE GUQIN</text>
+  <line x1="10" y1="26" x2="200" y2="26"/>
+  <text x="10" y="50">1) ROBOTIC ARM IS PROGRAMMED FOR TWO PRIMARY MOVEMENTS</text>
+
+  <!-- A) picking -->
+  <text x="40" y="76">A) PICKING: A DOWNWARD SWEEPING MOTION WITH A PICK</text>
+  <text x="90" y="102">FORWARD PLUCK</text>
+  <text class="q" x="90" y="117">“FLICK”</text>
+  <g transform="translate(330 112)">
+    <circle class="dot" cx="0" cy="0" r="3.2"/>
+    <path d="M-9 -6 A11 11 0 0 0 -9 6"/><path d="M-14 -9 A16 16 0 0 0 -14 9"/>
+    <path d="M9 -6 A11 11 0 0 1 9 6"/><path d="M14 -9 A16 16 0 0 1 14 9"/>
+    <path d="M15.6 15.6 A22 22 0 1 1 -11.0 -19.1"/><path d="M-18.0 -18.4 L-11.0 -19.1 L-15.0 -13.3"/>
+    <text x="32" y="5">GUQIN STRING</text>
+  </g>
+  <text x="90" y="160">BACKWARD PLUCK</text>
+  <text class="q" x="90" y="175">“PULL”</text>
+  <g transform="translate(330 170)">
+    <circle class="dot" cx="0" cy="0" r="3.2"/>
+    <path d="M-9 -6 A11 11 0 0 0 -9 6"/><path d="M-14 -9 A16 16 0 0 0 -14 9"/>
+    <path d="M9 -6 A11 11 0 0 1 9 6"/><path d="M14 -9 A16 16 0 0 1 14 9"/>
+    <path d="M-15.6 15.6 A22 22 0 1 0 11.0 -19.1"/><path d="M15.0 -13.3 L11.0 -19.1 L18.0 -18.4"/>
+    <text x="32" y="5">GUQIN STRING</text>
+  </g>
+
+  <!-- B) positioning over 1 of 7 strings -->
+  <text x="40" y="226">B) ROBOTIC ARM IS POSITIONED AT 1 OF 7 STRINGS</text>
+  <g transform="translate(120 0)">
+    <g>
+      <line x1="0" y1="244" x2="10" y2="266"/><line x1="40" y1="242" x2="44" y2="262"/><line x1="80" y1="240" x2="80" y2="260"/>
+      <line x1="120" y1="240" x2="120" y2="260"/><line x1="160" y1="240" x2="160" y2="260"/><line x1="200" y1="242" x2="196" y2="262"/><line x1="240" y1="244" x2="230" y2="266"/>
+      <path d="M6 260 L10 266 L13 259"/><path d="M40 257 L44 262 L47 256"/><path d="M76 255 L80 260 L84 255"/><path d="M116 255 L120 260 L124 255"/>
+      <path d="M156 255 L160 260 L164 255"/><path d="M193 256 L196 262 L200 257"/><path d="M227 259 L230 266 L234 260"/>
+    </g>
+    <circle class="dot" cx="14" cy="276" r="3"/><circle class="dot" cx="47" cy="271" r="3"/><circle class="dot" cx="81" cy="268" r="3"/><circle class="dot" cx="120" cy="267" r="3"/>
+    <circle class="dot" cx="159" cy="268" r="3"/><circle class="dot" cx="193" cy="271" r="3"/><circle class="dot" cx="226" cy="276" r="3"/>
+    <path d="M-10 296 Q120 270 250 296 L250 330 Q120 338 -10 330 Z"/>
+    <text x="96" y="318">GUQIN</text>
+    <text x="280" y="260">ROTATION</text>
+    <text x="280" y="275">NORMAL TO</text>
+    <text x="280" y="290">GUQIN BODY (CURVATURE)</text>
+  </g>
+
+  <line x1="10" y1="362" x2="630" y2="362"/>
+  <!-- C) third motion -->
+  <text x="40" y="390">C) MIMIC A THUMB PLUCKING MOTION (3RD MOTION)</text>
+</svg>

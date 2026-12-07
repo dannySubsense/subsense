@@ -19,7 +19,7 @@ for (const [width, height] of sizes) {
     await page.waitForFunction(() => [...document.querySelectorAll('.chapter.in img')].every(i => i.complete && i.naturalWidth), null, { timeout: 8000 }).catch(() => {});
     const found = await page.evaluate(() => {
       const items = [...document.querySelectorAll('.chapter.in .block, .chapter.in .focus img, .chapter.in .focus video, .chapter.in .mark, .chapter.in figcaption')]
-        .filter(e => e.offsetParent)
+        .filter(e => e.offsetParent && getComputedStyle(e).visibility !== 'hidden')
         .map(e => {
           const r = e.getBoundingClientRect();
           const name = e.tagName === 'IMG' ? `image ${e.getAttribute('src').split('/').pop()}` : e.tagName === 'VIDEO' ? `video ${e.getAttribute('src').split('/').pop()}`

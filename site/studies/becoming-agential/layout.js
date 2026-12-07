@@ -7,7 +7,7 @@
   const place = (el, p) => { el.style.setProperty('--c', p.c); el.style.setProperty('--s', p.s); el.style.setProperty('--t', p.t); };
   const blocks = list => list.map((b, i) => {
     const el = document.createElement('p');
-    el.className = `block ${b.kind || 'head'}${b.flip ? ' flip' : ''}`; el.textContent = b.text; place(el, b); if (b.measure) el.style.maxWidth = b.measure; if (b.cNarrow) { el.classList.add('narrow-shift'); el.style.setProperty('--cn', b.cNarrow); }
+    el.className = `block ${b.kind || 'head'}${b.flip ? ' flip' : ''}`; el.textContent = b.text; place(el, b); if (b.measure) el.style.maxWidth = b.measure; if (b.narrow) { el.classList.add('narrow-shift'); el.style.setProperty('--cn', b.narrow.c); el.style.setProperty('--sn', b.narrow.s); }
     el.style.setProperty('--d', `${260 + i * 140}ms`);
     return el;
   });
@@ -22,7 +22,7 @@
     return shot;
   }
   function section(blockList, ch) {
-    const s = document.createElement('section'); s.className = 'chapter';
+    const s = document.createElement('section'); s.className = 'chapter'; if (ch?.center) s.dataset.center = 'true';
     const inner = document.createElement('div'); inner.className = 'inner'; s.append(inner);
     if (ch) {
       s.setAttribute('aria-label', ch.label);
@@ -37,7 +37,8 @@
         fig.append(v);
       } else if (ch.stop) {
         // Stop motion: one frame, the positions cut in turn; the programmed joint values beside it follow along.
-        fig.classList.add('stop'); fig.innerHTML = `<span class="shot"><img alt=""></span><span class="mark"></span>`;
+        // All frames sit in the page from the start, one over another; only the current one is visible.
+        fig.classList.add('stop'); fig.innerHTML = `<span class="shot">${ch.stop.frames.map(n => `<img src="assets/rail/${n}.jpg" alt="">`).join('')}</span><span class="mark"></span>`;
         fig.querySelector('img').alt = ch.alt[0];
         const code = document.createElement('div'); code.className = 'block code'; place(code, ch.code); code.style.setProperty('--d', '200ms');
         code.innerHTML = `<p class="code-k"></p><pre class="code-cols"></pre>${ch.code.rows.map(() => '<pre class="code-row"></pre>').join('')}`;
@@ -45,7 +46,6 @@
         code.querySelectorAll('.code-row').forEach((r, k) => { r.textContent = ch.code.rows[k]; });
         inner.append(code);
         s.stop = { fig, code, frames: ch.stop.frames, marks: ch.stop.marks };
-        ch.stop.frames.forEach(n => { new Image().src = `assets/rail/${n}.jpg`; });
       } else {
         const row = document.createElement('div'); row.className = 'imgs';
         ch.images.forEach((name, k) => {
@@ -142,7 +142,7 @@
   // A sequence of pictures (the pluck: start, down, finish) steps through its frames while its chapter is open.
   function showStop(sec, j) {
     const st = sec.stop; if (!st) return;
-    st.fig.querySelector('img').src = `assets/rail/${st.frames[j]}.jpg`; st.fig.querySelector('.mark').textContent = st.marks[j];
+    st.fig.querySelectorAll('.shot img').forEach((im, k) => im.classList.toggle('on', k === j)); st.fig.querySelector('.mark').textContent = st.marks[j];
     st.code.querySelectorAll('.code-row').forEach((r, k) => r.classList.toggle('lit', k === j));
   }
   setInterval(() => {
@@ -174,18 +174,21 @@
     const step = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
     if (step) { e.preventDefault(); go(current + step); } else if (e.key === 'Home') go(0); else if (e.key === 'End') go(sections.length - 1);
   });
-  // Text never runs into the text below it: where a block wraps longer than its place allows, the blocks under it
-  // in the same columns move down just enough.
+  // Text never runs into what is below it: where a block wraps longer than its place allows, the text and pictures
+  // under it in the same columns move down just enough.
   function settle() {
     if (phone()) return;
     sections.forEach(sec => {
-      const bl = [...sec.querySelectorAll('.block')]; bl.forEach(b => { b.style.marginTop = '0px'; });
+      const bl = [...sec.querySelectorAll('.block, .focus.extra')]; bl.forEach(b => { b.style.marginTop = '0px'; });
       const placed = [];
       bl.sort((a, b) => a.offsetTop - b.offsetTop).forEach(b => {
         let r = b.getBoundingClientRect();
-        for (const p of placed) {
-          if (Math.min(r.right, p.right) - Math.max(r.left, p.left) > 4 && r.top < p.bottom + 12 && r.bottom > p.top) {
-            b.style.marginTop = `${parseFloat(b.style.marginTop) + p.bottom + 12 - r.top}px`; r = b.getBoundingClientRect();
+        for (let moved = true; moved;) {
+          moved = false;
+          for (const p of placed) {
+            if (Math.min(r.right, p.right) - Math.max(r.left, p.left) > 4 && r.top < p.bottom + 12 && r.bottom > p.top) {
+              b.style.marginTop = `${parseFloat(b.style.marginTop) + p.bottom + 12 - r.top}px`; r = b.getBoundingClientRect(); moved = true;
+            }
           }
         }
         placed.push(r);
@@ -193,9 +196,17 @@
       // A film marked to match runs from the top of the text to the bottom of the text, as far as its column allows.
       sec.querySelectorAll('.focus.match').forEach(f => {
         const v = f.querySelector('video'); if (!v) return;
-        const end = Math.max(...bl.map(b => b.offsetTop + b.offsetHeight)), room = f.clientWidth - 22;
+        const end = Math.max(...bl.filter(b => b.classList.contains('block')).map(b => b.offsetTop + b.offsetHeight)), room = f.clientWidth - 22;
         v.style.maxHeight = 'none'; v.style.height = `${Math.min(end - f.offsetTop, room * 9 / 16)}px`;
       });
+      // A plate marked to centre moves its whole group down so the group's middle sits just above the page's middle.
+      const inner = sec.querySelector('.inner');
+      if (inner && sec.dataset.center) {
+        inner.style.translate = '';
+        const kids = [...inner.children].filter(e => e.offsetHeight), top = Math.min(...kids.map(e => e.offsetTop)), bottom = Math.max(...kids.map(e => e.offsetTop + e.offsetHeight));
+        const shift = Math.max(0, Math.min(inner.clientHeight * .46 - (top + bottom) / 2, inner.clientHeight - 8 - bottom));
+        inner.style.translate = `0 ${Math.round(shift)}px`;
+      }
     });
   }
   // Adjust mode (?tune in the address): the open plate's pieces with their column, span and top as numbers.
