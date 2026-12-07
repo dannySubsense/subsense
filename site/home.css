@@ -128,3 +128,6 @@ html { scroll-padding-top: 8rem; }
 .rebuild-note { margin: 0 0 3rem; font: 12px/1.5 'Courier New', Courier, monospace; }
 main:focus { outline: none; }
 .rebuild { min-height: calc(100svh - 10rem); }
+.rebuild .archive-card { align-items: baseline; }
+.rebuild .archive-card b { font: 12px/1.4 'Courier New', Courier, monospace; }
+.rebuild .archive-card span, .rebuild .archive-card em { font: 11px/1.4 'Courier New', Courier, monospace; }
