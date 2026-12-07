@@ -180,7 +180,7 @@
   // Text never runs into what is below it: where a block wraps longer than its place allows, the text and pictures
   // under it in the same columns move down just enough.
   function settle() {
-    if (phone()) return;
+    if (phone()) { document.querySelectorAll('.focus.match').forEach(f => { f.classList.remove('below'); f.style.left = f.style.top = f.style.width = ''; }); return; }
     sections.forEach(sec => {
       const bl = [...sec.querySelectorAll('.block, .focus.extra')]; bl.forEach(b => { b.style.marginTop = '0px'; });
       const placed = [];
@@ -197,10 +197,23 @@
         placed.push(r);
       });
       // A film marked to match runs from the top of the text to the bottom of the text, as far as its column allows.
+      // It keeps at least --gap from the text. When that does not fit beside the text, it moves below the text,
+      // --gap under it; if there is no room below either, it stays beside the text, smaller.
       sec.querySelectorAll('.focus.match').forEach(f => {
         const v = f.querySelector('video'); if (!v) return;
-        const end = Math.max(...bl.filter(b => b.classList.contains('block')).map(b => b.offsetTop + b.offsetHeight)), room = f.clientWidth - 22;
-        v.style.maxHeight = 'none'; v.style.height = `${Math.min(end - f.offsetTop, room * 9 / 16)}px`;
+        f.classList.remove('below'); f.style.left = f.style.top = f.style.width = '';
+        const blocks = bl.filter(b => b.classList.contains('block')), end = Math.max(...blocks.map(b => b.offsetTop + b.offsetHeight)), room = f.clientWidth - 22;
+        const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap')) || 0;
+        const beside = blocks.filter(b => b.offsetLeft > f.offsetLeft), textLeft = beside.length ? Math.min(...beside.map(b => b.offsetLeft)) : Infinity;
+        const clear = textLeft - gap - f.offsetLeft - v.offsetLeft, natural = Math.min(end - f.offsetTop, room * 9 / 16);
+        v.style.maxHeight = 'none';
+        if (natural * 16 / 9 <= clear) { v.style.height = `${natural}px`; return; }
+        const textWidth = Math.max(...beside.map(b => b.offsetLeft + b.offsetWidth)) - textLeft, under = Math.min(room, textWidth) * 9 / 16;
+        if (end + gap + under + 48 <= f.parentElement.clientHeight) {
+          f.classList.add('below'); Object.assign(f.style, { left: `${textLeft}px`, top: `${end + gap}px`, width: `${textWidth}px` });
+          v.style.height = `${under}px`; return;
+        }
+        v.style.height = `${Math.max(0, Math.min(natural, clear * 9 / 16))}px`;
       });
       // A plate marked to centre moves its whole group down so the group's middle sits just above the page's middle.
       const inner = sec.querySelector('.inner');
