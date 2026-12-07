@@ -7,7 +7,7 @@
   const place = (el, p) => { el.style.setProperty('--c', p.c); el.style.setProperty('--s', p.s); el.style.setProperty('--t', p.t); };
   const blocks = list => list.map((b, i) => {
     const el = document.createElement('p');
-    el.className = `block ${b.kind || 'head'}${b.flip ? ' flip' : ''}`; el.textContent = b.text; place(el, b);
+    el.className = `block ${b.kind || 'head'}${b.flip ? ' flip' : ''}`; el.textContent = b.text; place(el, b); if (b.measure) el.style.maxWidth = b.measure; if (b.cNarrow) { el.classList.add('narrow-shift'); el.style.setProperty('--cn', b.cNarrow); }
     el.style.setProperty('--d', `${260 + i * 140}ms`);
     return el;
   });
@@ -62,13 +62,18 @@
         });
         fig.append(row);
       }
+      if (ch.focus?.match) fig.classList.add('match');
       if (ch.focus) inner.append(fig);
     }
     // The apparatus as separate elements set on the grid, each named beneath in small type.
+    // With a row, they stand side by side on one ground line, all at one scale: `w` is the element's real width in centimetres.
+    const row = ch?.row && Object.assign(document.createElement('div'), { className: 'focus lineup' });
+    if (row) { place(row, ch.row); inner.append(row); }
     (ch?.parts || []).forEach(x => {
-      const f = document.createElement('figure'); f.className = 'focus part'; place(f, x); f.style.setProperty('--h', `${x.h}svh`);
+      const f = document.createElement('figure'); f.className = row ? 'part' : 'focus part';
+      if (row) f.style.width = `calc(${x.w} * var(--u))`; else { place(f, x); f.style.setProperty('--h', `${x.h}svh`); }
       const im = new Image(); im.src = x.part; im.alt = x.alt; f.append(im);
-      const k = document.createElement('figcaption'); k.textContent = x.label; f.append(k); inner.append(f);
+      const k = document.createElement('figcaption'); k.textContent = x.label; f.append(k); (row || inner).append(f);
     });
     if (ch?.stepParts) s.parts = [...inner.querySelectorAll('.part')];
     // A further picture set on the grid by itself.
@@ -90,6 +95,17 @@
     rail.append(b); return b;
   });
 
+  // Sound: on unless the visitor turns it off. A browser plays sound only after a click or key on the page, so the
+  // first one anywhere brings the film's sound in; the button says what is actually heard.
+  let sound = true;
+  const soundButton = document.querySelector('#sound');
+  const mainVideo = () => sections[current]?.querySelector('video[data-main]');
+  const syncSound = () => { if (!soundButton) return; const v = mainVideo();
+    soundButton.textContent = !sound ? 'Sound off' : v && v.muted ? 'Sound ▸ click to hear' : 'Sound on'; soundButton.setAttribute('aria-pressed', String(sound)); };
+  const unmute = () => { const v = mainVideo(); if (v && sound) { v.muted = false; v.play().catch(() => {}); } syncSound(); };
+  soundButton?.addEventListener('click', e => { e.stopPropagation(); const v = mainVideo(); sound = !(sound && v && !v.muted); if (v) { v.muted = !sound; if (sound) v.play().catch(() => {}); } syncSound(); });
+  ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, e => { if (e.target !== soundButton) unmute(); }, { capture: true }));
+
   // The current chapter is shown; the rail follows. On a phone, the chapter filling most of the screen is current.
   let current = -1;
   function setCurrent(k) {
@@ -97,13 +113,13 @@
     // The chapter being left: its text goes at once, its picture slides left, off the frame.
     const prev = sections[current];
     if (prev && !phone() && !reduced) { prev.classList.add('out'); clearTimeout(prev._out); prev._out = setTimeout(() => prev.classList.remove('out'), 520); }
-    current = k;
+    current = k; tune(k);
     sections.forEach((s, j) => { s.classList.toggle('in', j === k); s.toggleAttribute('inert', !phone() && j !== k); });
     sections.forEach((s, j) => s.querySelectorAll('video[data-loop]').forEach(v => { if (j === k && !reduced) v.play().catch(() => {}); else v.pause(); }));
     // The performance film starts by itself with its sound; where the browser refuses sound without a click, it starts muted.
     sections.forEach((s, j) => s.querySelectorAll('video[data-main]').forEach(v => {
       if (j !== k) { v.pause(); return; }
-      v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+      v.muted = !sound; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }).finally(syncSound);
     }));
     rail.classList.add('selecting');
     thumbs.forEach((t, j) => { const on = j === k - 1; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
@@ -132,7 +148,7 @@
   setInterval(() => {
     const cur = sections[current]; if (!cur) return;
     if (cur.stop) { stepper = (stepper + 1) % cur.stop.frames.length; showStop(cur, stepper); return; }
-    if (cur.parts) { if (++tick % 2) return; stepper = (stepper + 1) % cur.parts.length; cur.parts.forEach((e, j) => e.classList.toggle('lit', j === stepper)); return; }
+    if (cur.parts) { if (++tick % 3) return; stepper = (stepper + 1) % cur.parts.length; cur.parts.forEach((e, j) => e.classList.toggle('lit', j === stepper)); return; }
     if (cur.steps) { if (++tick % 2) return; const m = cur.steps.children; stepper = (stepper + 1) % m.length; [...m].forEach((e, j) => e.classList.toggle('lit', j === stepper)); return; }
     const cells = cur.querySelectorAll('.cell'); if (cells.length < 2) return;
     stepper = (stepper + 1) % cells.length; cells.forEach((c, j) => c.classList.toggle('lit', j === stepper));
@@ -174,7 +190,36 @@
         }
         placed.push(r);
       });
+      // A film marked to match runs from the top of the text to the bottom of the text, as far as its column allows.
+      sec.querySelectorAll('.focus.match').forEach(f => {
+        const v = f.querySelector('video'); if (!v) return;
+        const end = Math.max(...bl.map(b => b.offsetTop + b.offsetHeight)), room = f.clientWidth - 22;
+        v.style.maxHeight = 'none'; v.style.height = `${Math.min(end - f.offsetTop, room * 9 / 16)}px`;
+      });
     });
+  }
+  // Adjust mode (?tune in the address): the open plate's pieces with their column, span and top as numbers.
+  // Changing a number moves the piece at once; the box below lists the values to copy back.
+  function tune(k) {
+    if (!/[?&]tune\b/.test(location.search) || phone()) return;
+    let panel = document.querySelector('#tune');
+    if (!panel) { panel = Object.assign(document.createElement('div'), { id: 'tune' }); document.body.append(panel); }
+    const items = [...sections[k].querySelectorAll('.inner > .focus, .inner > .block')];
+    const name = el => el.classList.contains('block') ? `text “${el.textContent.trim().slice(0, 18)}”` : el.querySelector('video') ? 'video' : el.classList.contains('lineup') ? 'row' : 'picture';
+    const out = Object.assign(document.createElement('textarea'), { readOnly: true, rows: 6 });
+    const write = () => { out.value = `plate ${pad(k)}\n` + items.map(el => `${name(el)}  c ${el.style.getPropertyValue('--c')}  s ${el.style.getPropertyValue('--s')}  t ${el.style.getPropertyValue('--t')}`).join('\n'); };
+    panel.replaceChildren(Object.assign(document.createElement('b'), { textContent: `PLATE ${pad(k)} · column 1–12, span, top %` }));
+    items.forEach(el => {
+      const row = document.createElement('label'); row.append(name(el));
+      [['c', 1, 12], ['s', 1, 12], ['t', 0, 95]].forEach(([key, lo, hi]) => {
+        const v = parseFloat(el.style.getPropertyValue(`--${key}`)) || 0;
+        const inp = Object.assign(document.createElement('input'), { type: 'number', min: lo, max: hi, value: v, title: key });
+        inp.addEventListener('input', () => { el.style.setProperty(`--${key}`, key === 't' ? `${inp.value}%` : inp.value); el.classList.remove('narrow-shift'); settle(); write(); });
+        row.append(` ${key} `, inp);
+      });
+      panel.append(row);
+    });
+    panel.append(out); write();
   }
   settle(); document.fonts?.ready.then(settle); addEventListener('resize', settle);
   setCurrent(0); setWalk(walking);

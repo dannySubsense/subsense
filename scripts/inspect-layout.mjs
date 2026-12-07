@@ -4,7 +4,7 @@
 import { chromium } from '@playwright/test';
 
 const base = process.argv[2] || 'http://127.0.0.1:4173/subsense/becoming-agential/';
-const sizes = [[1280, 720], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440]];
+const sizes = [[1280, 720], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440], [2560, 1080], [3054, 1263], [3054, 1207]];
 // The point cloud is switched off (no WebGL): it does not affect the layout and would only slow the check.
 const browser = await chromium.launch({ args: ['--disable-3d-apis'] });
 let problems = 0;
@@ -35,7 +35,7 @@ for (const [width, height] of sizes) {
       }
       for (let i = 0; i < items.length; i++) {
         const a = items[i];
-        if (a.b > innerHeight - 24 || a.r > area.right + 2 || a.t < 0) out.push(`${a.name} runs past the page area`);
+        if (a.b > innerHeight - 48 || a.r > area.right + 2 || a.t < 0) out.push(`${a.name} runs past the page area`);
         for (let j = i + 1; j < items.length; j++) {
           const b = items[j], w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
           if (w > 3 && h > 3) out.push(`${a.name} overlaps ${b.name}`);

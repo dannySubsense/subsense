@@ -203,9 +203,9 @@
         "The apparatus in the studio: guqin, plant, robotic arm and laptop"
       ],
       "focus": {
-        "c": 1,
-        "s": 8,
-        "t": "34%"
+        "c": 2,
+        "s": 4,
+        "t": "36%"
       },
       "blocks": [
         {
@@ -258,7 +258,7 @@
         10
       ],
       "images": [
-        "proposal-plant.svg"
+        "photo-desk"
       ],
       "alt": [
         "Plant, guqin, robotic arm and laptop in the studio"
@@ -266,7 +266,7 @@
       "focus": {
         "c": 6,
         "s": 7,
-        "t": "4%"
+        "t": "8%"
       },
       "blocks": [
         {
@@ -304,20 +304,6 @@
           "kind": "ref",
           "text": "CLIMATE – HUMAN PLAY GUQIN TOGETHER"
         }
-      ],
-      "stack": [
-        [
-          {
-            "img": "proposal-plant.svg",
-            "alt": "Proposal 1: a plant, its signal, the robotic arm, the guqin and a human playing together"
-          }
-        ],
-        [
-          {
-            "img": "proposal-climate.svg",
-            "alt": "Proposal 2: climate data, the robotic arm, the guqin and a human playing together"
-          }
-        ]
       ]
     },
     {
@@ -358,9 +344,9 @@
         ]
       },
       "focus": {
-        "c": 1,
-        "s": 7,
-        "t": "34%"
+        "c": 2,
+        "s": 5,
+        "t": "44%"
       },
       "blocks": [
         {
@@ -398,15 +384,6 @@
           "kind": "ref",
           "text": "EACH PLUCK IS PROGRAMMED AS JOINT POSITIONS (J1–J6, DEGREES) SENT FROM TOUCHDESIGNER TO THE ARM"
         }
-      ],
-      "extras": [
-        {
-          "img": "method-sketch.svg",
-          "c": 9,
-          "s": 4,
-          "t": "61%",
-          "alt": "Hand sketch, plucking the guqin: the arm programmed for a forward and a backward pluck, positioned at 1 of 7 strings"
-        }
       ]
     },
     {
@@ -442,59 +419,46 @@
       "parts": [
         {
           "part": "../../assets/apparatus-plant.png",
-          "c": 1,
-          "s": 2,
-          "t": "26%",
-          "h": 32,
-          "label": "SPIDER PLANT",
-          "alt": "Spider plant"
+          "label": "SPIDER\nPLANT",
+          "alt": "Spider plant",
+          "w": 28
         },
         {
           "part": "../../assets/apparatus-sensor.png",
-          "c": 3,
-          "s": 1,
-          "t": "50%",
-          "h": 18,
-          "label": "BIODATA SONIFICATION DEVICE",
-          "alt": "Biodata sonification device"
+          "label": "BIODATA\nDEVICE",
+          "alt": "Biodata sonification device",
+          "w": 9
         },
         {
           "part": "../../assets/apparatus-laptop.png",
-          "c": 4,
-          "s": 3,
-          "t": "18%",
-          "h": 22,
-          "label": "LAPTOP · TOUCHDESIGNER",
-          "alt": "Laptop · touchdesigner"
+          "label": "LAPTOP\nTOUCHDESIGNER",
+          "alt": "Laptop · touchdesigner",
+          "w": 24
         },
         {
           "part": "../../assets/apparatus-router.png",
-          "c": 6,
-          "s": 2,
-          "t": "52%",
-          "h": 17,
-          "label": "WIFI ROUTER",
-          "alt": "Wifi router"
+          "label": "WIFI\nROUTER",
+          "alt": "Wifi router",
+          "w": 24
         },
         {
           "part": "../../assets/apparatus-arm.png",
-          "c": 8,
-          "s": 2,
-          "t": "8%",
-          "h": 44,
-          "label": "MYCOBOT PI · ROBOTIC ARM",
-          "alt": "Mycobot pi · robotic arm"
+          "label": "MYCOBOT PI\nROBOTIC ARM",
+          "alt": "Mycobot pi · robotic arm",
+          "w": 23
         },
         {
           "part": "../../assets/apparatus-guqin.png",
-          "c": 6,
-          "s": 6,
-          "t": "80%",
-          "h": 11,
           "label": "GUQIN",
-          "alt": "Guqin"
+          "alt": "Guqin",
+          "w": 120
         }
-      ]
+      ],
+      "row": {
+        "c": 2,
+        "s": 11,
+        "t": "46%"
+      }
     },
     {
       "label": "SIGNAL",
@@ -542,32 +506,28 @@
       "parts": [
         {
           "part": "../../assets/apparatus-plant.png",
-          "c": 6,
-          "s": 2,
-          "t": "2%",
-          "h": 26,
-          "label": "SPIDER PLANT",
-          "alt": "Spider plant"
+          "label": "SPIDER\nPLANT",
+          "alt": "Spider plant",
+          "w": 28
         },
         {
           "part": "../../assets/apparatus-sensor.png",
-          "c": 8,
-          "s": 1,
-          "t": "12%",
-          "h": 15,
-          "label": "BIODATA DEVICE · MIDI",
-          "alt": "Biodata device · midi"
+          "label": "BIODATA\nDEVICE",
+          "alt": "Biodata device · midi",
+          "w": 9
         },
         {
           "part": "../../assets/apparatus-laptop.png",
-          "c": 10,
-          "s": 2,
-          "t": "4%",
-          "h": 15,
-          "label": "TOUCHDESIGNER",
-          "alt": "Touchdesigner"
+          "label": "LAPTOP\nTOUCHDESIGNER",
+          "alt": "Touchdesigner",
+          "w": 24
         }
-      ]
+      ],
+      "row": {
+        "c": 5,
+        "s": 8,
+        "t": "6%"
+      }
     },
     {
       "label": "ROBOT BEHAVIOR",
@@ -605,43 +565,31 @@
           "text": "C2 | LOW STRING PLUCKING POSITIONS\nTHE MESSAGES RUN IN THE LOG AT RIGHT →"
         }
       ],
-      "thumb": "../../assets/apparatus-router.png",
+      "thumb": "assets/rail/robot-code.jpg",
       "parts": [
         {
           "part": "../../assets/apparatus-laptop.png",
-          "c": 6,
-          "s": 2,
-          "t": "6%",
-          "h": 14,
-          "label": "TOUCHDESIGNER · PYTHON",
-          "alt": "Touchdesigner · python"
+          "label": "LAPTOP\nTOUCHDESIGNER",
+          "alt": "Touchdesigner · python",
+          "w": 24
         },
         {
           "part": "../../assets/apparatus-router.png",
-          "c": 8,
-          "s": 2,
-          "t": "16%",
-          "h": 11,
-          "label": "WIFI ROUTER",
-          "alt": "Wifi router"
+          "label": "WIFI\nROUTER",
+          "alt": "Wifi router",
+          "w": 24
         },
         {
           "part": "../../assets/apparatus-arm.png",
-          "c": 10,
-          "s": 1,
-          "t": "0%",
-          "h": 30,
-          "label": "WEBSOCKET SERVER · ARM",
-          "alt": "Websocket server · arm"
+          "label": "MYCOBOT PI\nROBOTIC ARM",
+          "alt": "Websocket server · arm",
+          "w": 23
         },
         {
           "part": "../../assets/apparatus-guqin.png",
-          "c": 6,
-          "s": 6,
-          "t": "38%",
-          "h": 8,
           "label": "GUQIN",
-          "alt": "Guqin"
+          "alt": "Guqin",
+          "w": 120
         }
       ],
       "extras": [
@@ -659,7 +607,12 @@
           "t": "58%",
           "alt": "Screen recording: the websocket server on the arm receiving messages"
         }
-      ]
+      ],
+      "row": {
+        "c": 7,
+        "s": 6,
+        "t": "6%"
+      }
     },
     {
       "label": "CURRENTS 2027 PROPOSAL",
@@ -677,45 +630,47 @@
         "Performance documentation: plant, robotic arm and human playing the guqin"
       ],
       "focus": {
-        "c": 1,
-        "s": 6,
-        "t": "10%"
+        "c": 2,
+        "s": 5,
+        "t": "6%",
+        "match": true
       },
       "blocks": [
         {
-          "c": 7,
-          "s": 6,
-          "t": "4%",
+          "c": 8,
+          "s": 5,
+          "t": "6%",
           "kind": "head",
-          "text": "BECOMING AGENTIAL\nPLANTS PLAY THE GUQIN"
+          "text": "BECOMING AGENTIAL",
+          "measure": "30em",
+          "cNarrow": 7
         },
         {
-          "c": 7,
-          "s": 6,
-          "t": "14%",
+          "c": 8,
+          "s": 5,
+          "t": "12%",
           "kind": "head",
-          "text": "PROPOSAL FOR CURRENTS 2027\nSANTA FE"
+          "text": "PROPOSAL FOR CURRENTS 2027\nSANTA FE",
+          "measure": "30em",
+          "cNarrow": 7
         },
         {
-          "c": 7,
-          "s": 6,
-          "t": "23%",
+          "c": 8,
+          "s": 5,
+          "t": "17%",
           "kind": "ref",
-          "text": "PROPOSED INSTALLATION, 12 × 16 FT\nEL MUSEO CULTURAL, SANTA FE · JUNE 11–20, 2027"
+          "text": "PROPOSED INSTALLATION, 12 × 16 FT\nEL MUSEO CULTURAL · JUNE 11–20, 2027",
+          "measure": "30em",
+          "cNarrow": 7
         },
         {
-          "c": 7,
-          "s": 6,
-          "t": "32%",
+          "c": 8,
+          "s": 5,
+          "t": "23%",
           "kind": "prose",
-          "text": "Becoming Agential is proposed as a living, multispecies sound installation, activated through scheduled human performances. A small high-desert plant assemblage, local environmental conditions, a guqin, and a robotic prosthesis would form an unstable musical ecology. Plant biodata and conditions such as light, temperature, humidity, and soil moisture would shape the apparatus's actions while a human performer listens, responds, and gradually develops intuition with the system. The work asks whether technology can become an instrument of attention rather than extraction: a means of learning to listen to another living being and, through it, to what Timothy Morton calls hyperobjects, planetary forces too vast to perceive directly."
-        },
-        {
-          "c": 1,
-          "s": 6,
-          "t": "50%",
-          "kind": "prose",
-          "text": "Climate would not be a data layer laid over the work; it is the condition plant and human bodies already share, and the plant becomes a local, embodied register of planetary processes. The arm and software make no claim to speak for the plant or the Earth. They make a contingent relationship audible. In each performance the musician would enter a process that cannot be fully rehearsed, listening and adapting rather than demonstrating control. Between performances the installation would continue as a quieter, changing sound field, accumulating a record of its ten days in Santa Fe."
+          "text": "Becoming Agential is proposed as a living, multispecies sound installation, activated through scheduled human performances. A small high-desert plant assemblage, local environmental conditions, a guqin, and a robotic prosthesis would form an unstable musical ecology. Plant biodata and conditions such as light, temperature, humidity, and soil moisture would shape the apparatus's actions while a human performer listens, responds, and gradually develops intuition with the system. The work asks whether technology can become an instrument of attention rather than extraction: a means of learning to listen to another living being and, through it, to what Timothy Morton calls hyperobjects, planetary forces too vast to perceive directly.",
+          "measure": "30em",
+          "cNarrow": 7
         }
       ]
     }
