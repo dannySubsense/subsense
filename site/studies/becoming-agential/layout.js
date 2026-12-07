@@ -227,12 +227,14 @@
         if (f.offsetTop + f.offsetHeight > f.parentElement.clientHeight) { sec.classList.add('tall'); f.style.paddingBottom = '48px'; }
       });
       // A plate marked to centre moves its whole group down so the group's middle sits just above the page's middle.
+      // When its film sits below the text, text and film make one column, which moves left to the page's middle.
       const inner = sec.querySelector('.inner');
       if (inner && sec.dataset.center) {
         inner.style.translate = '';
         const kids = [...inner.children].filter(e => e.offsetHeight), top = Math.min(...kids.map(e => e.offsetTop)), bottom = Math.max(...kids.map(e => e.offsetTop + e.offsetHeight));
         const shift = Math.max(0, Math.min(inner.clientHeight * .46 - (top + bottom) / 2, inner.clientHeight - 8 - bottom));
-        inner.style.translate = `0 ${Math.round(shift)}px`;
+        const col = inner.querySelector('.focus.match.below'), across = col ? Math.min(0, inner.clientWidth / 2 - (col.offsetLeft + (col.offsetWidth - 22) / 2)) : 0;
+        inner.style.translate = `${Math.round(across)}px ${Math.round(shift)}px`;
       }
     });
   }
