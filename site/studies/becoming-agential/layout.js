@@ -197,8 +197,9 @@
         placed.push(r);
       });
       // A film marked to match runs from the top of the text to the bottom of the text, as far as its column allows.
-      // It keeps at least --gap from the text. When that does not fit beside the text, it moves below the text,
-      // --gap under it; if there is no room below either, it stays beside the text, smaller.
+      // It keeps at least --gap from the text. When that does not fit, it slides left, as far as the page's left edge;
+      // when it still does not fit, it moves below the text, --gap under it; if there is no room below either, it
+      // stays beside the text, at its left edge, smaller.
       sec.querySelectorAll('.focus.match').forEach(f => {
         const v = f.querySelector('video'); if (!v) return;
         f.classList.remove('below'); f.style.left = f.style.top = f.style.width = '';
@@ -208,12 +209,13 @@
         const clear = textLeft - gap - f.offsetLeft - v.offsetLeft, natural = Math.min(end - f.offsetTop, room * 9 / 16);
         v.style.maxHeight = 'none';
         if (natural * 16 / 9 <= clear) { v.style.height = `${natural}px`; return; }
+        if (natural * 16 / 9 <= clear + f.offsetLeft) { f.style.left = `${f.offsetLeft - (natural * 16 / 9 - clear)}px`; v.style.height = `${natural}px`; return; }
         const textWidth = Math.max(...beside.map(b => b.offsetLeft + b.offsetWidth)) - textLeft, under = Math.min(room, textWidth) * 9 / 16;
         if (end + gap + under + 48 <= f.parentElement.clientHeight) {
           f.classList.add('below'); Object.assign(f.style, { left: `${textLeft}px`, top: `${end + gap}px`, width: `${textWidth}px` });
           v.style.height = `${under}px`; return;
         }
-        v.style.height = `${Math.max(0, Math.min(natural, clear * 9 / 16))}px`;
+        v.style.height = `${Math.max(0, Math.min(natural, (clear + f.offsetLeft) * 9 / 16))}px`; f.style.left = '0px';
       });
       // A plate marked to centre moves its whole group down so the group's middle sits just above the page's middle.
       const inner = sec.querySelector('.inner');
