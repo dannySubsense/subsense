@@ -6,8 +6,9 @@ Last verified: 2026-12-07.
 
 The page is for the CURRENTS 2027 application, due 2026-12-08 at 11:59pm MST.
 
-- **LIVE.** `https://subsense.art/becoming-agential/` returns 200 with the title "Becoming Agential — Reorienting Agency".
-  - `https://subsense.art/version.json` reports revision `0fb1d2d`, which matches `main`.
+- **LIVE** at `https://subsense.art/becoming-agential/` with the title "Becoming Agential — Reorienting Agency". It is the official page: open to search engines, with a "subsense•art" link home in its top control row.
+  - `https://subsense.art/version.json` reports revision `75fac3a`, which matches `main`.
+  - The page is built from `site/studies/becoming-agential/field.html` into `becoming-agential/index.html`; its files stay in `studies/becoming-agential/`, found through `<base>`. No page is served under `studies/`.
 - **Content and layout:** `site/studies/becoming-agential/narrative.json` holds the content and positions for plates 01–11. It is rendered by `layout.js` and `layout.css`; the moving landscape is `field.js`.
 - **Plates 08–10:** the apparatus elements stand in single rows at one shared scale (`--u` in `layout.css`; `w` is real width in cm). They use the PNGs in `site/assets/apparatus-*.png`, trimmed to their visible edges.
 - **Plate 07:** the stop motion stacks its three frames and switches between them. `method-sketch.svg` is the vector drawing of the hand sketch, in grey.
@@ -16,6 +17,13 @@ The page is for the CURRENTS 2027 application, due 2026-12-08 at 11:59pm MST.
 - **Film sound:** sound plays after the first click or key press on the page, and the "Sound on/off" control shows its state.
 - **Public scope:** the deck's proposal diagrams (plate 06) and the generated proposal drawings are not used, by Danny's decision.
 - **Publishing rule:** the validation procedure is in `docs/PUBLISHING.md` under "Visual validation before publishing".
+
+## Front page (subsense.art)
+
+- Passages and Archive list only published entries; Becoming Agential links to `becoming-agential/`, and `#entry/becoming-agential` forwards there.
+- Archive, About and every unpublished entry show "Subsense is being rebuilt." (approved by Danny) with the Becoming Agential card.
+- The sheet videos are web encodes with metadata removed; a first-frame poster and a matching grey backdrop show until the video plays.
+- Front-page scripts and styles are not stamped with the revision, so a browser can run cached old code for up to 10 minutes after a publish.
 
 ## HTTPS
 
@@ -30,4 +38,4 @@ The page is for the CURRENTS 2027 application, due 2026-12-08 at 11:59pm MST.
 
 ## Push state
 
-`main` and `origin/main` are both at `0fb1d2d`. This file and the PUBLISHING.md validation section are on branch `docs-state`, which merges through a pull request.
+`main` and `origin/main` are both at `75fac3a`, which is live.
