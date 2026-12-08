@@ -15,7 +15,7 @@ The page is for the CURRENTS 2027 application, due 2026-12-08 at 11:59pm MST.
 - **Plate 11:** the video and text are centred as a group, and the video's height matches the text column. The video keeps at least `--gap` (64px, in `layout.css`) from the text and is never narrower than the text block. When it does not fit beside the text, it slides left, as far as the page's left edge, then shrinks down to the text block's width; narrower than that, it moves below the text, exactly as wide as the text block. Text and video then make one column, centred across the page. Where that runs past the page (windows about 1600×1000 and smaller), the plate scrolls: the wheel and the arrow keys scroll it to its end before moving to another plate.
   - The CURRENTS statement is written as a proposal and names Morton's hyperobjects. Danny approved that wording.
 - **Film sound:** sound plays after the first click or key press on the page, and the "Sound on/off" control shows its state.
-- **Public scope:** the deck's proposal diagrams (plate 06) and the generated proposal drawings are not used, by Danny's decision.
+- **Public scope:** the deck's proposal diagrams (plate 06), the generated proposal drawings and the Kate Crawford (Atlas of AI) passage are not used, by Danny's decision.
 - **Publishing rule:** the validation procedure is in `docs/PUBLISHING.md` under "Visual validation before publishing".
 
 ## Front page (subsense.art)
