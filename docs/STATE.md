@@ -1,10 +1,10 @@
 # Current state
 
-Last verified: 2026-12-07.
+Last verified: 2026-12-08.
 
 ## Becoming Agential page (CURRENTS 2027 work sample)
 
-The page is for the CURRENTS 2027 application, due 2026-12-08 at 11:59pm MST.
+The page is the work sample for the CURRENTS 2027 application, which Danny submitted on 2026-12-08. The live page is what the jury sees.
 
 - **LIVE** at `https://subsense.art/becoming-agential/` with the title "Becoming Agential — Reorienting Agency". It is the official page: open to search engines, with a "subsense•art" link home in its top control row.
   - `https://subsense.art/version.json` reports the live revision, which must match `main`.
