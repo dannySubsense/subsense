@@ -117,6 +117,20 @@
           "t": "34%",
           "kind": "ref",
           "text": "NORDGREN, “ARTIFICIAL INTELLIGENCE AND CLIMATE CHANGE: ETHICAL ISSUES”, JICES, 2022"
+        },
+        {
+          "c": 8,
+          "s": 5,
+          "t": "46%",
+          "kind": "prose",
+          "text": "In Atlas of AI, Kate Crawford argues that AI is a technology of extraction: from the minerals drawn from the earth, to the labour pulled from low-wage information workers, to the data taken from every action and expression."
+        },
+        {
+          "c": 8,
+          "s": 5,
+          "t": "70%",
+          "kind": "ref",
+          "text": "KATE CRAWFORD, ATLAS OF AI"
         }
       ],
       "thumb": "assets/rail/midi-sequence.jpg",
